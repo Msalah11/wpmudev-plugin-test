@@ -5,21 +5,47 @@ module.exports = function (grunt) {
 		'app/**',
 		'core/**',
 		'languages/**',
+		'assets/**',
 		'uninstall.php',
 		'wpmudev-plugin-test.php',
-		'!vendor/**',
+		'vendor/**',
+		'!vendor/bin/**',
+		'!vendor/**/tests/**',
+		'!vendor/**/test/**',
+		'!vendor/**/docs/**',
+		'!vendor/**/doc/**',
+		'!vendor/**/examples/**',
+		'!vendor/**/example/**',
+		'!vendor/**/*.md',
+		'!vendor/**/README*',
+		'!vendor/**/CHANGELOG*',
+		'!vendor/**/LICENSE*',
+		'!vendor/**/SECURITY*',
+		'!vendor/**/UPGRADING*',
+		'!vendor/**/BACKERS*',
+		'!vendor/**/.git*',
+		'!vendor/**/phpunit.xml*',
+		'!vendor/**/composer.json',
+		'!vendor/**/package.json',
+		'!vendor/**/*.txt',
 		'!**/*.map',
-		'QUESTIONS.md',
-		'README.md',
-		'composer.json',
-		'package.json',
-		'Gruntfile.js',
-		'gulpfile.js',
-		'webpack.config.js',
-		'phpcs.ruleset.xml',
-		'phpunit.xml.dist',
-		'src/**',
-		'tests/**',
+		'!node_modules/**',
+		'!src/**',
+		'!tests/**',
+		'!build/**',
+		'!.git/**',
+		'!.gitignore',
+		'!Gruntfile.js',
+		'!gulpfile.js',
+		'!webpack.config.js',
+		'!phpcs.ruleset.xml',
+		'!phpunit.xml.dist',
+		'!package.json',
+		'!composer.json',
+		'!composer.lock',
+		'!package-lock.json',
+		'!QUESTIONS.md',
+		'!README.md',
 	]
 
     const excludeCopyFilesPro = copyFiles
@@ -27,8 +53,8 @@ module.exports = function (grunt) {
 		.concat([
 			'changelog.txt',
 		])
-
-	const changelog = grunt.file.read('.changelog')
+	// Temporary removed
+	// const changelog = grunt.file.read('.changelog')
 
 	grunt.initConfig({
 		pkg: grunt.file.readJSON('package.json'),
@@ -111,8 +137,51 @@ module.exports = function (grunt) {
 	grunt.registerTask('build', [
 		'checktextdomain',
 		'copy:pro',
+		'vendorCleanup',
 		'compress:pro',
 	])
+
+	// Custom task to clean up vendor directory after copy
+	grunt.registerTask('vendorCleanup', 'Clean up vendor directory in build folder', function() {
+		const buildPath = 'build/' + grunt.file.readJSON('package.json').name + '/vendor'
+		
+		if (grunt.file.exists(buildPath)) {
+			// Remove development-only packages
+			const devPackages = [
+				'dealerdirect/phpcodesniffer-composer-installer',
+				'wp-coding-standards/wpcs',
+				'phpcompatibility/php-compatibility',
+				'phpcompatibility/phpcompatibility-paragonie', 
+				'phpcompatibility/phpcompatibility-wp',
+				'phpcsstandards/phpcsextra',
+				'phpcsstandards/phpcsutils',
+				'squizlabs/php_codesniffer'
+			]
+			
+			devPackages.forEach(function(pkg) {
+				const pkgPath = buildPath + '/' + pkg
+				if (grunt.file.exists(pkgPath)) {
+					grunt.file.delete(pkgPath, {force: true})
+					grunt.log.writeln('Removed dev package: ' + pkg)
+				}
+			})
+			
+			// Remove additional unnecessary files
+			const filesToRemove = [
+				buildPath + '/bin',
+				buildPath + '/composer/installed.json'
+			]
+			
+			filesToRemove.forEach(function(filePath) {
+				if (grunt.file.exists(filePath)) {
+					grunt.file.delete(filePath, {force: true})
+					grunt.log.writeln('Removed: ' + filePath.replace(buildPath + '/', ''))
+				}
+			})
+			
+			grunt.log.writeln('Vendor cleanup completed')
+		}
+	})
 
 	grunt.registerTask('preBuildClean', [
 		'clean:temp',

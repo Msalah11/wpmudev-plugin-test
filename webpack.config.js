@@ -4,8 +4,12 @@ const { CleanWebpackPlugin } = require('clean-webpack-plugin')
 const MiniCssExtractPlugin = require('mini-css-extract-plugin')
 const defaultConfig = require("@wordpress/scripts/config/webpack.config");
 
+const isProduction = process.env.NODE_ENV === 'production'
+
 module.exports = {
     ...defaultConfig,
+	mode: isProduction ? 'production' : 'development',
+	devtool: isProduction ? false : 'source-map',
 	entry: {
 		'drivetestpage': './src/googledrive-page/main.jsx',
 	},
@@ -77,16 +81,36 @@ module.exports = {
 	],
 
 	optimization: {
-		minimize: true,
-		minimizer: [
+		minimize: isProduction,
+		minimizer: isProduction ? [
 			new TerserPlugin({
 				terserOptions: {
 					format: {
 						comments: false,
 					},
+					compress: {
+						drop_console: true,
+						drop_debugger: true,
+					},
 				},
 				extractComments: false,
 			}),
-		],
+		] : [],
+		splitChunks: isProduction ? {
+			chunks: 'all',
+			cacheGroups: {
+				vendor: {
+					test: /[\\/]node_modules[\\/]/,
+					name: 'vendors',
+					chunks: 'all',
+				},
+			},
+		} : false,
 	},
+
+	performance: isProduction ? {
+		maxAssetSize: 250000,
+		maxEntrypointSize: 250000,
+		hints: 'warning',
+	} : false,
 }
