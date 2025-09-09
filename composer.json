@@ -44,6 +44,6 @@
 		]
 	},
 	"autoload": {
-        "classmap": ["core/", "app/", "app/services/", "app/admin-pages/", "app/endpoints/"]
+        "classmap": ["core/", "app/"]
 	}
 }
