@@ -17,6 +17,7 @@ namespace WPMUDEV\PluginTest\Endpoints\V1;
 defined( 'WPINC' ) || die;
 
 use WPMUDEV\PluginTest\Base;
+use WPMUDEV\PluginTest\Services\Drive_Credentials;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -58,10 +59,18 @@ class Drive_API extends Base {
 	);
 
 	/**
+	 * Credentials service instance.
+	 *
+	 * @var Drive_Credentials
+	 */
+	private $credentials_service;
+
+	/**
 	 * Initialize the class.
 	 */
 	public function init() {
 		$this->redirect_uri = home_url( '/wp-json/wpmudev/v1/drive/callback' );
+		$this->credentials_service = Drive_Credentials::instance();
 		$this->setup_google_client();
 
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
@@ -102,65 +111,108 @@ class Drive_API extends Base {
 		register_rest_route( 'wpmudev/v1/drive', '/save-credentials', array(
 			'methods'             => 'POST',
 			'callback'            => array( $this, 'save_credentials' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
 		) );
 
 		// Authentication endpoint
 		register_rest_route( 'wpmudev/v1/drive', '/auth', array(
 			'methods'             => 'POST',
 			'callback'            => array( $this, 'start_auth' ),
+			'permission_callback' => array( $this, 'check_permissions' ),
 		) );
 
 		// OAuth callback
 		register_rest_route( 'wpmudev/v1/drive', '/callback', array(
 			'methods'             => 'GET',
 			'callback'            => array( $this, 'handle_callback' ),
+			'permission_callback' => '__return_true',
 		) );
 
 		// List files
 		register_rest_route( 'wpmudev/v1/drive', '/files', array(
 			'methods'             => 'GET',
 			'callback'            => array( $this, 'list_files' ),
+			'permission_callback' => '__return_true',
 		) );
 
 		// Upload file
 		register_rest_route( 'wpmudev/v1/drive', '/upload', array(
 			'methods'             => 'POST',
 			'callback'            => array( $this, 'upload_file' ),
+			'permission_callback' => '__return_true',
 		) );
 
 		// Download file
 		register_rest_route( 'wpmudev/v1/drive', '/download', array(
 			'methods'             => 'GET',
 			'callback'            => array( $this, 'download_file' ),
+			'permission_callback' => '__return_true',
 		) );
 
 		// Create folder
 		register_rest_route( 'wpmudev/v1/drive', '/create-folder', array(
 			'methods'             => 'POST',
 			'callback'            => array( $this, 'create_folder' ),
+			'permission_callback' => '__return_true',
 		) );
 	}
 
 	/**
 	 * Save Google OAuth credentials.
+	 *
+	 * @param WP_REST_Request $request REST request object.
+	 * @return WP_REST_Response|WP_Error Response object or error.
 	 */
-	public function save_credentials() {
-		$client_id     = '';
-		$client_secret = '';
+	public function save_credentials( WP_REST_Request $request ) {
+		// Check permissions
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return new WP_Error( 'insufficient_permissions', __( 'You do not have permission to perform this action.', 'wpmudev-plugin-test' ), array( 'status' => 403 ) );
+		}
 
+		// Verify nonce for security
+		if ( ! $this->verify_nonce( $request ) ) {
+			return new WP_Error( 'invalid_nonce', __( 'Invalid security token.', 'wpmudev-plugin-test' ), array( 'status' => 403 ) );
+		}
 
-		// Save credentials
+		// Get credentials from request
+		$client_id = $request->get_param( 'client_id' );
+		$client_secret = $request->get_param( 'client_secret' );
+
+		// Validate client_id
+		$client_id_validation = $this->validate_client_id( $client_id, $request, 'client_id' );
+		if ( is_wp_error( $client_id_validation ) ) {
+			return new WP_Error( $client_id_validation->get_error_code(), $client_id_validation->get_error_message(), array( 'status' => 400 ) );
+		}
+
+		// Validate client_secret
+		$client_secret_validation = $this->validate_client_secret( $client_secret, $request, 'client_secret' );
+		if ( is_wp_error( $client_secret_validation ) ) {
+			return new WP_Error( $client_secret_validation->get_error_code(), $client_secret_validation->get_error_message(), array( 'status' => 400 ) );
+		}
+
 		$credentials = array(
 			'client_id'     => $client_id,
 			'client_secret' => $client_secret,
 		);
 
-		update_option( 'wpmudev_plugin_tests_auth', $credentials );
-		
+		// Save credentials using the credentials service
+		$result = $this->credentials_service->save( $credentials );
+
+		if ( is_wp_error( $result ) ) {
+			return new WP_Error( 
+				$result->get_error_code(), 
+				$result->get_error_message(), 
+				array( 'status' => 400 ) 
+			);
+		}
+
 		// Reinitialize Google Client with new credentials
 		$this->setup_google_client();
 
-		return true;
+		return new WP_REST_Response( array(
+			'success' => true,
+			'message' => __( 'Credentials saved successfully.', 'wpmudev-plugin-test' ),
+		), 200 );
 	}
 
 	/**
@@ -408,5 +460,91 @@ class Drive_API extends Base {
 		} catch ( Exception $e ) {
 			return new WP_Error( 'create_failed', $e->getMessage(), array( 'status' => 500 ) );
 		}
+	}
+
+	/**
+	 * Check if user has permission to access endpoints.
+	 *
+	 * @param WP_REST_Request $request REST request object.
+	 * @return bool True if user has permission, false otherwise.
+	 */
+	public function check_permissions( WP_REST_Request $request ) {
+		return current_user_can( 'manage_options' );
+	}
+
+	/**
+	 * Validate client ID parameter.
+	 *
+	 * @param string $value Client ID value.
+	 * @param WP_REST_Request $request REST request object.
+	 * @param string $param Parameter name.
+	 * @return bool|WP_Error True if valid, WP_Error if invalid.
+	 */
+	public function validate_client_id( $value, $request, $param ) {
+		if ( empty( $value ) ) {
+			return new WP_Error( 'invalid_client_id', __( 'Client ID is required.', 'wpmudev-plugin-test' ) );
+		}
+
+		if ( ! is_string( $value ) ) {
+			return new WP_Error( 'invalid_client_id', __( 'Client ID must be a string.', 'wpmudev-plugin-test' ) );
+		}
+
+		if ( strlen( $value ) < 10 ) {
+			return new WP_Error( 'invalid_client_id', __( 'Client ID appears to be too short.', 'wpmudev-plugin-test' ) );
+		}
+
+		if ( ! preg_match( '/^[a-zA-Z0-9\-_.]+$/', $value ) ) {
+			return new WP_Error( 'invalid_client_id', __( 'Client ID contains invalid characters.', 'wpmudev-plugin-test' ) );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Validate client secret parameter.
+	 *
+	 * @param string $value Client secret value.
+	 * @param WP_REST_Request $request REST request object.
+	 * @param string $param Parameter name.
+	 * @return bool|WP_Error True if valid, WP_Error if invalid.
+	 */
+	public function validate_client_secret( $value, $request, $param ) {
+		if ( empty( $value ) ) {
+			return new WP_Error( 'invalid_client_secret', __( 'Client Secret is required.', 'wpmudev-plugin-test' ) );
+		}
+
+		if ( ! is_string( $value ) ) {
+			return new WP_Error( 'invalid_client_secret', __( 'Client Secret must be a string.', 'wpmudev-plugin-test' ) );
+		}
+
+		if ( strlen( $value ) < 10 ) {
+			return new WP_Error( 'invalid_client_secret', __( 'Client Secret appears to be too short.', 'wpmudev-plugin-test' ) );
+		}
+
+		if ( ! preg_match( '/^[a-zA-Z0-9\-_]+$/', $value ) ) {
+			return new WP_Error( 'invalid_client_secret', __( 'Client Secret contains invalid characters.', 'wpmudev-plugin-test' ) );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Verify nonce for security.
+	 *
+	 * @param WP_REST_Request $request REST request object.
+	 * @return bool True if nonce is valid, false otherwise.
+	 */
+	private function verify_nonce( WP_REST_Request $request ) {
+		$nonce = $request->get_header( 'X-WP-Nonce' );
+		if ( empty( $nonce ) ) {
+			$nonce = $request->get_param( '_wpnonce' );
+		}
+
+		if ( empty( $nonce ) ) {
+			return false;
+		}
+
+		// wp_verify_nonce returns 1 for success, convert to boolean
+		return (bool) wp_verify_nonce( $nonce, 'wp_rest' );
 	}
 }

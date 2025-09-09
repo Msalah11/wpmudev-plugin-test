@@ -22,6 +22,22 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 	require_once __DIR__ . '/vendor/autoload.php';
 }
 
+// Custom autoloader for plugin services that aren't picked up by composer
+spl_autoload_register(
+	function ( $class_name ) {
+		// Only handle our plugin's classes
+		if ( strpos( $class_name, 'WPMUDEV\\PluginTest\\Services\\' ) === 0 ) {
+				$class_file = str_replace( 'WPMUDEV\\PluginTest\\Services\\', '', $class_name );
+				$class_file = str_replace( '_', '-', strtolower( $class_file ) );
+				$file_path  = __DIR__ . '/app/services/class-' . $class_file . '.php';
+
+			if ( file_exists( $file_path ) ) {
+				require_once $file_path;
+			}
+		}
+	}
+);
+
 
 // Plugin version.
 if ( ! defined( 'WPMUDEV_PLUGINTEST_VERSION' ) ) {
@@ -73,7 +89,6 @@ class WPMUDEV_PluginTest {
 	 *
 	 * @return WPMUDEV_PluginTest class instance.
 	 * @since 1.0.0
-	 *
 	 */
 	public static function get_instance() {
 		if ( null === self::$instance ) {

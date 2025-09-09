@@ -24,7 +24,6 @@ final class Loader extends Base {
 	 *
 	 * @since 1.0.0
 	 * @var object
-	 *
 	 */
 	public $settings;
 
@@ -33,7 +32,6 @@ final class Loader extends Base {
 	 *
 	 * @since  1.0.0
 	 * @var float
-	 *
 	 */
 	public $php_version = '7.4';
 
@@ -42,7 +40,6 @@ final class Loader extends Base {
 	 *
 	 * @since  1.0.0
 	 * @var float
-	 *
 	 */
 	public $wp_version = '6.1';
 
@@ -92,6 +89,7 @@ final class Loader extends Base {
 	 * @return void
 	 */
 	private function init() {
+		Services\Drive_Credentials::instance()->init();
 		App\Admin_Pages\Google_Drive::instance()->init();
 		Endpoints\V1\Drive_API::instance()->init();
 	}

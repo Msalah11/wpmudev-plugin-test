@@ -8,7 +8,14 @@
 	convertWarningsToExceptions="true"
 	>
 	<testsuites>
-		<testsuite name="testing">
+		<testsuite name="drive-credentials">
+			<file>./tests/test-drive-credentials.php</file>
+		</testsuite>
+		<testsuite name="drive-api">
+			<file>./tests/test-drive-api-rest.php</file>
+			<file>./tests/test-api-auth.php</file>
+		</testsuite>
+		<testsuite name="all">
 			<directory prefix="test-" suffix=".php">./tests/</directory>
 			<exclude>./tests/test-sample.php</exclude>
 		</testsuite>
