@@ -92,6 +92,10 @@ final class Loader extends Base {
 	 * @return void
 	 */
 	private function init() {
+		// Manually load the Drive_Credentials class since autoloader isn't picking it up
+		require_once WPMUDEV_PLUGINTEST_DIR . 'app/services/class-drive-credentials.php';
+		
+		Services\Drive_Credentials::instance()->init();
 		App\Admin_Pages\Google_Drive::instance()->init();
 		Endpoints\V1\Drive_API::instance()->init();
 	}
