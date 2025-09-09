@@ -90,6 +90,7 @@ final class Loader extends Base {
 	 */
 	private function init() {
 		Services\Drive_Credentials::instance()->init();
+		Services\OAuth_Tokens::instance()->init();
 		App\Admin_Pages\Google_Drive::instance()->init();
 		Endpoints\V1\Drive_API::instance()->init();
 	}

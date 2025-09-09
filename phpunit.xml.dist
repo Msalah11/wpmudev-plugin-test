@@ -11,9 +11,13 @@
 		<testsuite name="drive-credentials">
 			<file>./tests/test-drive-credentials.php</file>
 		</testsuite>
+		<testsuite name="oauth-tokens">
+			<file>./tests/test-oauth-tokens.php</file>
+		</testsuite>
 		<testsuite name="drive-api">
 			<file>./tests/test-drive-api-rest.php</file>
 			<file>./tests/test-api-auth.php</file>
+			<file>./tests/test-drive-api-auth.php</file>
 		</testsuite>
 		<testsuite name="all">
 			<directory prefix="test-" suffix=".php">./tests/</directory>
