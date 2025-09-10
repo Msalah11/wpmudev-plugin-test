@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2025-09-08T22:57:34+00:00\n"
+"POT-Creation-Date: 2025-09-09T22:48:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 
@@ -30,4 +30,305 @@ msgstr ""
 
 #: app/admin-pages/class-googledrive-settings.php:81
 msgid "Google Drive Test"
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:182
+msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:188
+#: app/endpoints/v1/class-googledrive-rest.php:259
+#: app/endpoints/v1/class-googledrive-rest.php:409
+#: app/endpoints/v1/class-googledrive-rest.php:563
+#: app/endpoints/v1/class-googledrive-rest.php:693
+#: app/endpoints/v1/class-googledrive-rest.php:815
+msgid "Invalid security token."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:244
+msgid "Credentials saved successfully."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:264
+msgid "Google OAuth credentials not configured."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:294
+msgid "Failed to generate authorization URL."
+msgstr ""
+
+#. translators: %1$s: error code, %2$s: error description
+#: app/endpoints/v1/class-googledrive-rest.php:315
+#, php-format
+msgid "OAuth Error: %1$s - %2$s"
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:323
+msgid "Authorization code not received."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:330
+msgid "Invalid state parameter. Possible CSRF attack."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:337
+#: app/services/class-oauth-tokens.php:149
+msgid "Google Client not initialized."
+msgstr ""
+
+#. translators: %s: error message
+#: app/endpoints/v1/class-googledrive-rest.php:348
+#, php-format
+msgid "Failed to get access token: %s"
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:357
+msgid "Failed to store access tokens."
+msgstr ""
+
+#. translators: %s: error message
+#: app/endpoints/v1/class-googledrive-rest.php:368
+#, php-format
+msgid "Failed to complete OAuth flow: %s"
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:414
+#: app/endpoints/v1/class-googledrive-rest.php:568
+#: app/endpoints/v1/class-googledrive-rest.php:698
+#: app/endpoints/v1/class-googledrive-rest.php:820
+msgid "Not authenticated with Google Drive."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:428
+#: app/endpoints/v1/class-googledrive-rest.php:1186
+msgid "Page size must be between 1 and 100."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:438
+#: app/endpoints/v1/class-googledrive-rest.php:1210
+msgid "Invalid page token format."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:447
+#: app/endpoints/v1/class-googledrive-rest.php:1234
+msgid "Query too long. Maximum 500 characters allowed."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:457
+#: app/endpoints/v1/class-googledrive-rest.php:1258
+msgid "Invalid folder ID format."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:536
+#: app/endpoints/v1/class-googledrive-rest.php:665
+#: app/endpoints/v1/class-googledrive-rest.php:787
+#: app/endpoints/v1/class-googledrive-rest.php:904
+msgid "Google Drive authorization expired. Please re-authenticate."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:538
+#: app/endpoints/v1/class-googledrive-rest.php:667
+#: app/endpoints/v1/class-googledrive-rest.php:906
+msgid "Access denied to Google Drive. Please check your permissions."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:540
+msgid "Requested folder not found in Google Drive."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:542
+#: app/endpoints/v1/class-googledrive-rest.php:671
+#: app/endpoints/v1/class-googledrive-rest.php:793
+#: app/endpoints/v1/class-googledrive-rest.php:910
+#, php-format
+msgid "Google Drive API error: %s"
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:549
+msgid "An unexpected error occurred while listing files."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:575
+#: app/endpoints/v1/class-googledrive-rest.php:1088
+msgid "No file provided."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:595
+#: app/endpoints/v1/class-googledrive-rest.php:841
+msgid "Invalid parent folder ID format."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:669
+#: app/endpoints/v1/class-googledrive-rest.php:908
+msgid "Parent folder not found in Google Drive."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:679
+msgid "An unexpected error occurred while uploading the file."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:705
+#: app/endpoints/v1/class-googledrive-rest.php:1274
+msgid "File ID is required."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:711
+#: app/endpoints/v1/class-googledrive-rest.php:1282
+msgid "Invalid file ID format."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:751
+msgid "File too large to download via API. Please use direct download link."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:789
+msgid "Access denied to this file. Please check your permissions."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:791
+msgid "File not found in Google Drive."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:801
+msgid "An unexpected error occurred while downloading the file."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:918
+msgid "An unexpected error occurred while creating the folder."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:942
+#: app/services/class-drive-credentials.php:134
+msgid "Client ID is required."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:946
+#: app/services/class-drive-credentials.php:137
+msgid "Client ID must be a string."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:950
+#: app/services/class-drive-credentials.php:140
+msgid "Client ID appears to be too short."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:954
+#: app/services/class-drive-credentials.php:143
+msgid "Client ID contains invalid characters."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:970
+#: app/services/class-drive-credentials.php:149
+msgid "Client Secret is required."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:974
+#: app/services/class-drive-credentials.php:152
+msgid "Client Secret must be a string."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:978
+#: app/services/class-drive-credentials.php:155
+msgid "Client Secret appears to be too short."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:982
+#: app/services/class-drive-credentials.php:158
+msgid "Client Secret contains invalid characters."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1093
+msgid "File exceeds maximum upload size."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1094
+msgid "File exceeds form maximum size."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1095
+msgid "File was only partially uploaded."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1096
+msgid "No file was uploaded."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1097
+msgid "Missing temporary folder."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1098
+msgid "Failed to write file to disk."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1099
+msgid "File upload stopped by extension."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1104
+msgid "Unknown upload error."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1112
+msgid "File size exceeds 100MB limit."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1117
+msgid "Uploaded file is not readable."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1122
+msgid "Invalid or too long filename."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1135
+msgid "File type not allowed."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1149
+msgid "Folder name is required."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1156
+msgid "Folder name cannot be empty after sanitization."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1160
+msgid "Folder name too long. Maximum 255 characters allowed."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1165
+msgid "Folder name contains invalid characters."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1206
+msgid "Page token must be a string."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1230
+msgid "Query must be a string."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1254
+msgid "Folder ID must be a string."
+msgstr ""
+
+#: app/endpoints/v1/class-googledrive-rest.php:1278
+msgid "File ID must be a string."
+msgstr ""
+
+#: app/services/class-drive-credentials.php:125
+msgid "Credentials must be provided as an array."
+msgstr ""
+
+#: app/services/class-drive-credentials.php:207
+msgid "Failed to encrypt credentials."
+msgstr ""
+
+#: app/services/class-drive-credentials.php:213
+msgid "Failed to store credentials."
+msgstr ""
+
+#: app/services/class-oauth-tokens.php:154
+msgid "No refresh token available."
 msgstr ""

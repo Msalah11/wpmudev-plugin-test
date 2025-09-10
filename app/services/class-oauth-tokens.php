@@ -125,6 +125,15 @@ class OAuth_Tokens extends Base {
 	}
 
 	/**
+	 * Get token expiration timestamp.
+	 *
+	 * @return int|false Expiration timestamp or false if not found.
+	 */
+	public function get_expires_at() {
+		return get_option( $this->token_expires_option, false );
+	}
+
+	/**
 	 * Check if access token is expired.
 	 *
 	 * @return bool True if expired, false otherwise.
@@ -142,7 +151,7 @@ class OAuth_Tokens extends Base {
 	/**
 	 * Refresh access token using refresh token.
 	 *
-	 * @return bool|WP_Error True on success, WP_Error on failure.
+	 * @return bool|\WP_Error True on success, WP_Error on failure.
 	 */
 	public function refresh() {
 		if ( ! $this->client ) {
@@ -204,31 +213,38 @@ class OAuth_Tokens extends Base {
 	 */
 	public function has_valid_tokens() {
 		$access_token = $this->get_access_token();
+		error_log( 'has_valid_tokens: access_token exists = ' . ( $access_token ? 'true' : 'false' ) );
+		
 		if ( ! $access_token ) {
 			return false;
 		}
 
 		// If not expired, we're good
-		if ( ! $this->is_expired() ) {
+		$is_expired = $this->is_expired();
+		error_log( 'has_valid_tokens: is_expired = ' . ( $is_expired ? 'true' : 'false' ) );
+		
+		if ( ! $is_expired ) {
+			error_log( 'has_valid_tokens: token not expired, returning true' );
 			return true;
 		}
 
 		// If expired but we have refresh token, try to refresh
-		if ( $this->get_refresh_token() ) {
+		$refresh_token = $this->get_refresh_token();
+		error_log( 'has_valid_tokens: refresh_token exists = ' . ( $refresh_token ? 'true' : 'false' ) );
+		
+		if ( $refresh_token ) {
+			error_log( 'has_valid_tokens: attempting to refresh token' );
 			$refresh_result = $this->refresh();
-			return ! is_wp_error( $refresh_result );
+			$success = ! is_wp_error( $refresh_result );
+			error_log( 'has_valid_tokens: refresh result = ' . ( $success ? 'success' : 'failed' ) );
+			if ( is_wp_error( $refresh_result ) ) {
+				error_log( 'has_valid_tokens: refresh error = ' . $refresh_result->get_error_message() );
+			}
+			return $success;
 		}
 
+		error_log( 'has_valid_tokens: no refresh token, returning false' );
 		return false;
-	}
-
-	/**
-	 * Get token expiration timestamp.
-	 *
-	 * @return int|false Expiration timestamp or false if not set.
-	 */
-	public function get_expires_at() {
-		return get_option( $this->token_expires_option, false );
 	}
 
 	/**

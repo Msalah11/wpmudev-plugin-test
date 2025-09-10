@@ -109,7 +109,24 @@ class Google_Drive extends Base {
 	 * @return void
 	 */
 	public function callback() {
+		// Check if we're returning from OAuth
+		if ( isset( $_GET['auth'] ) && $_GET['auth'] === 'success' ) {
+			// Add success notice
+			add_action( 'admin_notices', array( $this, 'auth_success_notice' ) );
+		}
+		
 		$this->view();
+	}
+
+	/**
+	 * Display authentication success notice.
+	 *
+	 * @return void
+	 */
+	public function auth_success_notice() {
+		echo '<div class="notice notice-success is-dismissible">';
+		echo '<p>' . esc_html__( 'Successfully authenticated with Google Drive!', 'wpmudev-plugin-test' ) . '</p>';
+		echo '</div>';
 	}
 
 	/**
@@ -149,6 +166,7 @@ class Google_Drive extends Base {
 				'restEndpointUpload'   => 'wpmudev/v1/drive/upload',
 				'restEndpointDownload' => 'wpmudev/v1/drive/download',
 				'restEndpointCreate'   => 'wpmudev/v1/drive/create-folder',
+				'restEndpointStatus'   => 'wpmudev/v1/drive/auth-status',
 				'nonce'                => wp_create_nonce( 'wp_rest' ),
 				'authStatus'           => $this->get_auth_status(),
 				'redirectUri'          => home_url( '/wp-json/wpmudev/v1/drive/callback' ),
@@ -163,10 +181,9 @@ class Google_Drive extends Base {
 	 * @return bool
 	 */
 	private function get_auth_status() {
-		$access_token = get_option( 'wpmudev_drive_access_token', '' );
-		$expires_at   = get_option( 'wpmudev_drive_token_expires', 0 );
-		
-		return ! empty( $access_token ) && time() < $expires_at;
+		// Use the OAuth tokens service to check authentication
+		$tokens_service = \WPMUDEV\PluginTest\Services\OAuth_Tokens::instance();
+		return $tokens_service->has_valid_tokens();
 	}
 
 	/**
