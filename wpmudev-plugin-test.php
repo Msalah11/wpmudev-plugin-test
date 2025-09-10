@@ -46,6 +46,17 @@ spl_autoload_register(
 				require_once $file_path;
 			}
 		}
+		
+		// Handle CLI commands
+		if ( strpos( $class_name, 'WPMUDEV\\PluginTest\\App\\CLI\\' ) === 0 ) {
+			$class_file = str_replace( 'WPMUDEV\\PluginTest\\App\\CLI\\', '', $class_name );
+			$class_file = str_replace( '_', '-', strtolower( $class_file ) );
+			$file_path  = __DIR__ . '/app/cli/class-' . $class_file . '.php';
+
+			if ( file_exists( $file_path ) ) {
+				require_once $file_path;
+			}
+		}
 	}
 );
 

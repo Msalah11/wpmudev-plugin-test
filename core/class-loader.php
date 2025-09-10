@@ -95,6 +95,7 @@ final class Loader extends Base {
 		Services\Background_Post_Processor::instance()->init();
 		App\Admin_Pages\Google_Drive::instance()->init();
 		App\Admin_Pages\Posts_Maintenance::instance()->init();
+		App\CLI\Posts_Maintenance_Command::instance()->init();
 		Endpoints\V1\Drive_API::instance()->init();
 	}
 }
