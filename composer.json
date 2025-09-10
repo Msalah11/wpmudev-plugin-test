@@ -27,7 +27,7 @@
     "dealerdirect/phpcodesniffer-composer-installer": "^1.0",
     "phpcompatibility/phpcompatibility-wp": "^2.1",
     "phpunit/phpunit": "^9.6",
-	"joshcanhelp/wp-unit-test-helpers": "^0.2.0"
+	  "joshcanhelp/wp-unit-test-helpers": "^0.2.0"
   },
   "scripts": {
     "post-install-cmd": [

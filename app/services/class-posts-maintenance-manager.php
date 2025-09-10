@@ -129,10 +129,14 @@ class Posts_Maintenance_Manager extends Base {
 		// Calculate estimated completion time
 		if ( $progress['processed_posts'] > 0 && ! $progress['is_complete'] ) {
 			$elapsed_time = time() - $progress['start_time'];
-			$posts_per_second = $progress['processed_posts'] / $elapsed_time;
-			$remaining_posts = $progress['total_posts'] - $progress['processed_posts'];
-			$estimated_seconds = $remaining_posts / $posts_per_second;
-			$progress['estimated_completion'] = time() + $estimated_seconds;
+			if ( $elapsed_time > 0 ) {
+				$posts_per_second = $progress['processed_posts'] / $elapsed_time;
+				if ( $posts_per_second > 0 ) {
+					$remaining_posts = $progress['total_posts'] - $progress['processed_posts'];
+					$estimated_seconds = $remaining_posts / $posts_per_second;
+					$progress['estimated_completion'] = time() + $estimated_seconds;
+				}
+			}
 		}
 
 		// Store progress for 1 hour
