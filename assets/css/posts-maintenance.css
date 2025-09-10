@@ -1,0 +1,279 @@
+/**
+ * Posts Maintenance Admin Page Styles
+ */
+
+.wpmudev-posts-maintenance-container {
+    max-width: 1200px;
+}
+
+.wpmudev-posts-maintenance-container .card {
+    margin-bottom: 20px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #ccd0d4;
+    border-radius: 4px;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.wpmudev-posts-maintenance-container .card h2 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+    color: #23282d;
+}
+
+.wpmudev-posts-maintenance-container .card p {
+    margin-bottom: 15px;
+    color: #555;
+    line-height: 1.5;
+}
+
+/* Form Styles */
+#posts-maintenance-form .form-table th {
+    width: 200px;
+    padding: 15px 10px 15px 0;
+    vertical-align: top;
+}
+
+#posts-maintenance-form .form-table td {
+    padding: 15px 10px;
+}
+
+#posts-maintenance-form fieldset label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: normal;
+}
+
+#posts-maintenance-form fieldset input[type="checkbox"] {
+    margin-right: 8px;
+}
+
+#posts-maintenance-form .description {
+    margin-top: 8px;
+    font-style: italic;
+    color: #666;
+}
+
+/* Progress Bar Styles */
+.progress-bar-container {
+    margin: 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.progress-bar {
+    flex: 1;
+    height: 20px;
+    background-color: #f0f0f1;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #ddd;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00a32a 0%, #00ba37 100%);
+    transition: width 0.3s ease;
+    border-radius: 10px;
+}
+
+.progress-percentage {
+    font-weight: bold;
+    color: #23282d;
+    min-width: 45px;
+    text-align: right;
+}
+
+/* Progress Info Styles */
+.progress-info {
+    margin-bottom: 15px;
+}
+
+.progress-info p {
+    margin: 5px 0;
+    font-size: 14px;
+}
+
+.progress-info strong {
+    color: #23282d;
+}
+
+#scan-status {
+    font-weight: bold;
+}
+
+#scan-status:before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+/* Status indicators */
+.progress-info p:first-child #scan-status:before {
+    background-color: #00a32a; /* Green for complete */
+}
+
+.progress-info p:first-child #scan-status[data-status="in-progress"]:before {
+    background-color: #dba617; /* Yellow for in progress */
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+/* Error Display */
+.scan-errors {
+    margin-top: 20px;
+    padding: 15px;
+    background-color: #fef7f7;
+    border: 1px solid #d63638;
+    border-radius: 4px;
+}
+
+.scan-errors h4 {
+    margin: 0 0 10px 0;
+    color: #d63638;
+    font-size: 14px;
+}
+
+.scan-errors ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.scan-errors li {
+    margin-bottom: 5px;
+    color: #d63638;
+    font-size: 13px;
+}
+
+/* Status Message */
+.scan-status-message {
+    margin: 15px 0;
+    padding: 10px;
+    background-color: #f0f6fc;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+}
+
+.scan-status-message p {
+    margin: 0;
+    font-size: 14px;
+}
+
+/* Notice Styles */
+.scan-notice {
+    margin: 15px 0;
+}
+
+.scan-notice p {
+    margin: 0.5em 0;
+}
+
+/* Button States */
+#scan-posts-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#scan-posts-btn:disabled:hover {
+    background-color: #0073aa;
+    border-color: #0073aa;
+}
+
+/* Scheduled Maintenance Section */
+.wpmudev-posts-maintenance-container .card:last-child {
+    background-color: #f9f9f9;
+    border-color: #e1e1e1;
+}
+
+.wpmudev-posts-maintenance-container .card:last-child h2 {
+    color: #555;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 782px) {
+    .wpmudev-posts-maintenance-container {
+        margin: 0 -20px;
+    }
+    
+    .wpmudev-posts-maintenance-container .card {
+        margin: 0 0 20px 0;
+        border-left: none;
+        border-right: none;
+        border-radius: 0;
+    }
+    
+    #posts-maintenance-form .form-table th,
+    #posts-maintenance-form .form-table td {
+        display: block;
+        width: 100%;
+        padding: 10px 0;
+    }
+    
+    #posts-maintenance-form .form-table th {
+        border-bottom: none;
+    }
+    
+    .progress-bar-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+    
+    .progress-percentage {
+        text-align: center;
+        min-width: auto;
+    }
+}
+
+/* Loading Animation */
+.scan-loading {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #0073aa;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Accessibility Improvements */
+.progress-bar:focus {
+    outline: 2px solid #005177;
+    outline-offset: 2px;
+}
+
+.scan-errors {
+    role: alert;
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+    .progress-bar {
+        border: 2px solid #000;
+    }
+    
+    .progress-bar-fill {
+        background: #000;
+    }
+    
+    .scan-errors {
+        border: 2px solid #d63638;
+    }
+}

@@ -35,6 +35,17 @@ spl_autoload_register(
 				require_once $file_path;
 			}
 		}
+		
+		// Handle admin pages
+		if ( strpos( $class_name, 'WPMUDEV\\PluginTest\\App\\Admin_Pages\\' ) === 0 ) {
+			$class_file = str_replace( 'WPMUDEV\\PluginTest\\App\\Admin_Pages\\', '', $class_name );
+			$class_file = str_replace( '_', '-', strtolower( $class_file ) );
+			$file_path  = __DIR__ . '/app/admin-pages/class-' . $class_file . '.php';
+
+			if ( file_exists( $file_path ) ) {
+				require_once $file_path;
+			}
+		}
 	}
 );
 
