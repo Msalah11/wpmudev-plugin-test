@@ -38,6 +38,9 @@ if (file_exists("{$_tests_dir}/includes/functions.php")) {
 	// Start up the WP testing environment.
 	require "{$_tests_dir}/includes/bootstrap.php";
 
+	// Load test fixtures
+	require_once dirname(__FILE__) . '/fixtures/class-test-fixtures.php';
+
 } else {
 	// WordPress test suite not available - use existing WordPress installation
 
@@ -53,6 +56,9 @@ if (file_exists("{$_tests_dir}/includes/functions.php")) {
 			WPMUDEV_PluginTest::get_instance()->load();
 		}
 	}
+
+	// Load test fixtures
+	require_once dirname(__FILE__) . '/fixtures/class-test-fixtures.php';
 
 	// Mock some WordPress test functions if they don't exist
 	if (!class_exists('WP_UnitTestCase')) {

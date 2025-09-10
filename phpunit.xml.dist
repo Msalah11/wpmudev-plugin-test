@@ -19,9 +19,28 @@
 			<file>./tests/test-api-auth.php</file>
 			<file>./tests/test-drive-api-auth.php</file>
 		</testsuite>
+		<testsuite name="posts-maintenance">
+			<file>./tests/test-posts-maintenance.php</file>
+			<file>./tests/test-posts-maintenance-edge-cases.php</file>
+			<file>./tests/test-post-meta-verification.php</file>
+			<file>./tests/test-different-post-types-statuses.php</file>
+		</testsuite>
+		<testsuite name="background-processing">
+			<file>./tests/test-background-post-processor.php</file>
+			<file>./tests/test-background-processing-errors.php</file>
+			<file>./tests/test-background-logger.php</file>
+		</testsuite>
+		<testsuite name="cli-commands">
+			<file>./tests/test-cli-posts-maintenance.php</file>
+		</testsuite>
+		<testsuite name="integration">
+			<file>./tests/test-integration-workflows.php</file>
+			<file>./tests/test-independent-repeatable.php</file>
+		</testsuite>
 		<testsuite name="all">
 			<directory prefix="test-" suffix=".php">./tests/</directory>
 			<exclude>./tests/test-sample.php</exclude>
+			<exclude>./tests/fixtures/</exclude>
 		</testsuite>
 	</testsuites>
 </phpunit>
