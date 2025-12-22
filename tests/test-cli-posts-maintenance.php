@@ -2,17 +2,17 @@
 /**
  * Tests for WP-CLI Posts Maintenance Command.
  *
- * @link          https://wpmudev.com/
+ * @link          https://WP_INTEGRATOR_X.com/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP_INTEGRATOR_X (https://WP_INTEGRATOR_X.com)
+ * @package       WP_Integrator_X\Core
  *
  * @copyright (c) 2025, Incsub (http://incsub.com)
  */
 
-use WPMUDEV\PluginTest\App\CLI\Posts_Maintenance_Command;
-use WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager;
+use WP_Integrator_X\App\CLI\Posts_Maintenance_Command;
+use WP_Integrator_X\Services\Posts_Maintenance_Manager;
 
 class Test_CLI_Posts_Maintenance extends WP_UnitTestCase {
 

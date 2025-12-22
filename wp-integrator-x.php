@@ -1,14 +1,14 @@
 <?php
 /**
- * Plugin Name:       WPMU DEV Plugin Test - Forminator Developer Position
- * Description:       A plugin focused on testing coding skills.
+ * Plugin Name:       WP Integrator X
+ * Description:       Advanced integrations, background jobs, and APIs for WordPress.
  * Requires at least: 6.1
  * Requires PHP:      7.4
  * Version:           0.1.0
- * Author:            PLEASE ADD YOU FULL NAME HERE
+ * Author:            Mohamed Salah
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       wpmudev-plugin-test
+ * Text Domain:       wp-integrator-x
  *
  * @package           create-block
  */
@@ -26,8 +26,8 @@ if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 spl_autoload_register(
 	function ( $class_name ) {
 		// Only handle our plugin's classes
-		if ( strpos( $class_name, 'WPMUDEV\\PluginTest\\Services\\' ) === 0 ) {
-				$class_file = str_replace( 'WPMUDEV\\PluginTest\\Services\\', '', $class_name );
+		if ( strpos( $class_name, 'WP_Integrator_X\\Services\\' ) === 0 ) {
+				$class_file = str_replace( 'WP_Integrator_X\\Services\\', '', $class_name );
 				$class_file = str_replace( '_', '-', strtolower( $class_file ) );
 				$file_path  = __DIR__ . '/app/services/class-' . $class_file . '.php';
 
@@ -35,10 +35,10 @@ spl_autoload_register(
 				require_once $file_path;
 			}
 		}
-		
+
 		// Handle admin pages
-		if ( strpos( $class_name, 'WPMUDEV\\PluginTest\\App\\Admin_Pages\\' ) === 0 ) {
-			$class_file = str_replace( 'WPMUDEV\\PluginTest\\App\\Admin_Pages\\', '', $class_name );
+		if ( strpos( $class_name, 'WP_Integrator_X\\App\\Admin_Pages\\' ) === 0 ) {
+			$class_file = str_replace( 'WP_Integrator_X\\App\\Admin_Pages\\', '', $class_name );
 			$class_file = str_replace( '_', '-', strtolower( $class_file ) );
 			$file_path  = __DIR__ . '/app/admin-pages/class-' . $class_file . '.php';
 
@@ -46,10 +46,10 @@ spl_autoload_register(
 				require_once $file_path;
 			}
 		}
-		
+
 		// Handle CLI commands
-		if ( strpos( $class_name, 'WPMUDEV\\PluginTest\\App\\CLI\\' ) === 0 ) {
-			$class_file = str_replace( 'WPMUDEV\\PluginTest\\App\\CLI\\', '', $class_name );
+		if ( strpos( $class_name, 'WP_Integrator_X\\App\\CLI\\' ) === 0 ) {
+			$class_file = str_replace( 'WP_Integrator_X\\App\\CLI\\', '', $class_name );
 			$class_file = str_replace( '_', '-', strtolower( $class_file ) );
 			$file_path  = __DIR__ . '/app/cli/class-' . $class_file . '.php';
 
@@ -62,54 +62,54 @@ spl_autoload_register(
 
 
 // Plugin version.
-if ( ! defined( 'WPMUDEV_PLUGINTEST_VERSION' ) ) {
-	define( 'WPMUDEV_PLUGINTEST_VERSION', '1.0.0' );
+if ( ! defined( 'WP_INTEGRATOR_X_VERSION' ) ) {
+	define( 'WP_INTEGRATOR_X_VERSION', '1.0.0' );
 }
 
-// Define WPMUDEV_PLUGINTEST_PLUGIN_FILE.
-if ( ! defined( 'WPMUDEV_PLUGINTEST_PLUGIN_FILE' ) ) {
-	define( 'WPMUDEV_PLUGINTEST_PLUGIN_FILE', __FILE__ );
+// Define WP_INTEGRATOR_X_PLUGIN_FILE.
+if ( ! defined( 'WP_INTEGRATOR_X_PLUGIN_FILE' ) ) {
+	define( 'WP_INTEGRATOR_X_PLUGIN_FILE', __FILE__ );
 }
 
 // Plugin directory.
-if ( ! defined( 'WPMUDEV_PLUGINTEST_DIR' ) ) {
-	define( 'WPMUDEV_PLUGINTEST_DIR', plugin_dir_path( __FILE__ ) );
+if ( ! defined( 'WP_INTEGRATOR_X_DIR' ) ) {
+	define( 'WP_INTEGRATOR_X_DIR', plugin_dir_path( __FILE__ ) );
 }
 
 // Plugin url.
-if ( ! defined( 'WPMUDEV_PLUGINTEST_URL' ) ) {
-	define( 'WPMUDEV_PLUGINTEST_URL', plugin_dir_url( __FILE__ ) );
+if ( ! defined( 'WP_INTEGRATOR_X_URL' ) ) {
+	define( 'WP_INTEGRATOR_X_URL', plugin_dir_url( __FILE__ ) );
 }
 
 // Assets url.
-if ( ! defined( 'WPMUDEV_PLUGINTEST_ASSETS_URL' ) ) {
-	define( 'WPMUDEV_PLUGINTEST_ASSETS_URL', WPMUDEV_PLUGINTEST_URL . '/assets' );
+if ( ! defined( 'WP_INTEGRATOR_X_ASSETS_URL' ) ) {
+	define( 'WP_INTEGRATOR_X_ASSETS_URL', WP_INTEGRATOR_X_URL . '/assets' );
 }
 
 // Shared UI Version.
-if ( ! defined( 'WPMUDEV_PLUGINTEST_SUI_VERSION' ) ) {
-	define( 'WPMUDEV_PLUGINTEST_SUI_VERSION', '2.12.23' );
+if ( ! defined( 'WP_INTEGRATOR_X_SUI_VERSION' ) ) {
+	define( 'WP_INTEGRATOR_X_SUI_VERSION', '2.12.23' );
 }
 
 
 /**
- * WPMUDEV_PluginTest class.
+ * WP_Integrator_X class.
  */
-class WPMUDEV_PluginTest {
+class WP_Integrator_X {
 
 	/**
 	 * Holds the class instance.
 	 *
-	 * @var WPMUDEV_PluginTest $instance
+	 * @var WP_Integrator_X $instance
 	 */
 	private static $instance = null;
 
 	/**
 	 * Return an instance of the class
 	 *
-	 * Return an instance of the WPMUDEV_PluginTest Class.
+	 * Return an instance of the WP_Integrator_X Class.
 	 *
-	 * @return WPMUDEV_PluginTest class instance.
+	 * @return WP_Integrator_X class instance.
 	 * @since 1.0.0
 	 */
 	public static function get_instance() {
@@ -125,12 +125,12 @@ class WPMUDEV_PluginTest {
 	 */
 	public function load() {
 		load_plugin_textdomain(
-			'wpmudev-plugin-test',
+			'wp-integrator-x',
 			false,
 			dirname( plugin_basename( __FILE__ ) ) . '/languages'
 		);
 
-		WPMUDEV\PluginTest\Loader::instance();
+		WP_Integrator_X\Core\Loader::instance();
 	}
 }
 
@@ -138,7 +138,7 @@ class WPMUDEV_PluginTest {
 add_action(
 	'init',
 	function () {
-		WPMUDEV_PluginTest::get_instance()->load();
+		WP_Integrator_X::get_instance()->load();
 	},
 	9
 );

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom';
 import React from 'react';
 
 // Since we're no longer using WordPress components, we don't need to mock them
-// The component now uses native HTML elements with WPMU DEV Shared UI classes
+// The component now uses native HTML elements
 
 // Mock WordPress element
 jest.mock('@wordpress/element', () => ({
@@ -26,19 +26,19 @@ jest.mock('@wordpress/i18n', () => ({
 // Mock WordPress API fetch
 jest.mock('@wordpress/api-fetch', () => jest.fn());
 
-// Mock window.wpmudevDriveTest
-global.window.wpmudevDriveTest = {
-    dom_element_id: 'wpmudev-drive-test',
+// Mock window.WP_Integrator_X_Drive_Test
+global.window.WP_Integrator_X_Drive_Test = {
+    dom_element_id: 'wp-integrator-x-drive-test',
     authStatus: false,
     hasCredentials: false,
-    redirectUri: 'http://localhost/wp-json/wpmudev/v1/drive/callback',
+    redirectUri: 'http://localhost/wp-json/wp-integrator-x/v1/drive/callback',
     nonce: 'test-nonce',
 };
 
 // Mock document.getElementById
 const originalGetElementById = document.getElementById;
 document.getElementById = jest.fn((id) => {
-    if (id === 'wpmudev-drive-test') {
+    if (id === 'wp-integrator-x-drive-test') {
         return document.createElement('div');
     }
     return originalGetElementById.call(document, id);

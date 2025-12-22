@@ -1,4 +1,4 @@
-# WPMU DEV Plugin Test
+# WP Integrator X Plugin
 
 A comprehensive WordPress plugin featuring Google Drive integration, posts maintenance functionality, and modern React-based admin interfaces. This plugin demonstrates advanced WordPress development practices including REST API implementation, OAuth authentication, background processing, and WP-CLI integration.
 
@@ -39,8 +39,8 @@ A comprehensive WordPress plugin featuring Google Drive integration, posts maint
 1. **Clone the repository** into your WordPress plugins directory:
    ```bash
    cd wp-content/plugins/
-   git clone https://github.com/Msalah11/wpmudev-plugin-test.git
-   cd wpmudev-plugin-test
+   git clone https://github.com/Msalah11/wp-integrator-x.git
+   cd wp-integrator-x
    ```
 
 2. **Install PHP dependencies**:
@@ -94,7 +94,7 @@ This creates a production-ready plugin package in the `/build/` directory with:
 ### Project Structure
 
 ```
-wpmudev-plugin-test/
+wp-integrator-x/
 ├── app/                          # Application logic
 │   ├── admin-pages/              # WordPress admin pages
 │   ├── cli/                      # WP-CLI commands
@@ -131,12 +131,12 @@ wpmudev-plugin-test/
 The Posts Maintenance feature automatically scans posts and updates metadata. Configure through:
 
 - **Admin Interface**: WordPress Admin → Posts Maintenance
-- **WP-CLI**: `wp wpmudev posts-maintenance scan`
+- **WP-CLI**: `wp wp-integrator-x posts-maintenance scan`
 - **Scheduled Tasks**: Automatic daily execution via WordPress cron
 
 ## API Endpoints
 
-### Google Drive API (`/wp-json/wpmudev/v1/drive/`)
+### Google Drive API (`/wp-json/wp-integrator-x/v1/drive/`)
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
@@ -154,16 +154,16 @@ The Posts Maintenance feature automatically scans posts and updates metadata. Co
 
 ```bash
 # Scan all posts
-wp wpmudev posts-maintenance scan
+wp wp-integrator-x posts-maintenance scan
 
 # Scan specific post types
-wp wpmudev posts-maintenance scan --post-types=post,page
+wp wp-integrator-x posts-maintenance scan --post-types=post,page
 
 # Custom batch size
-wp wpmudev posts-maintenance scan --batch-size=50
+wp wp-integrator-x posts-maintenance scan --batch-size=50
 
 # Get help
-wp wpmudev posts-maintenance scan --help
+wp wp-integrator-x posts-maintenance scan --help
 ```
 
 ## Testing

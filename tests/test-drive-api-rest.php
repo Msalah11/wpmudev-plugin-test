@@ -2,11 +2,11 @@
 /**
  * Unit tests for Drive API REST endpoints.
  *
- * @package WPMUDEV\PluginTest\Tests
+ * @package WP_Integrator_X\Core\Tests
  */
 
-use WPMUDEV\PluginTest\Endpoints\V1\Drive_API;
-use WPMUDEV\PluginTest\Services\Drive_Credentials;
+use WP_Integrator_X\Core\Endpoints\V1\Drive_API;
+use WP_Integrator_X\Services\Drive_Credentials;
 
 /**
  * Test Drive API REST endpoints.
@@ -80,9 +80,9 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         $routes = rest_get_server()->get_routes();
 
-        $this->assertArrayHasKey('/wpmudev/v1/drive/save-credentials', $routes);
+        $this->assertArrayHasKey('/WP_INTEGRATOR_X/v1/drive/save-credentials', $routes);
 
-        $route = $routes['/wpmudev/v1/drive/save-credentials'];
+        $route = $routes['/WP_INTEGRATOR_X/v1/drive/save-credentials'];
         $this->assertCount(1, $route);
 
         $handler = $route[0];
@@ -255,7 +255,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/save-credentials');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials');
         $request->set_param('client_id', '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com');
         $request->set_param('client_secret', 'GOCSPX-abcdefghijklmnopqrstuvwxyz123456');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
@@ -276,7 +276,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->subscriber_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/save-credentials');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials');
         $request->set_param('client_id', '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com');
         $request->set_param('client_secret', 'GOCSPX-abcdefghijklmnopqrstuvwxyz123456');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
@@ -293,7 +293,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/save-credentials');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials');
         $request->set_param('client_id', '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com');
         $request->set_param('client_secret', 'GOCSPX-abcdefghijklmnopqrstuvwxyz123456');
 
@@ -311,7 +311,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/save-credentials');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials');
         $request->set_param('client_id', 'short');
         $request->set_param('client_secret', 'GOCSPX-abcdefghijklmnopqrstuvwxyz123456');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
@@ -328,7 +328,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/save-credentials');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials');
         $request->set_param('client_id', '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
@@ -347,7 +347,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
         $client_id = '123456789012-abcdefghijklmnopqrstuvwxyz123456.apps.googleusercontent.com';
         $client_secret = 'GOCSPX-abcdefghijklmnopqrstuvwxyz123456';
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/save-credentials');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials');
         $request->set_param('client_id', $client_id);
         $request->set_param('client_secret', $client_secret);
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
@@ -365,7 +365,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
         $this->assertEquals($client_secret, $saved_credentials['client_secret']);
 
         // Check that raw option value is encrypted (not plain text)
-        $raw_option = get_option('wpmudev_plugin_tests_auth');
+        $raw_option = get_option('WP_INTEGRATOR_X_plugin_tests_auth');
         $this->assertNotEquals($client_id, $raw_option);
         $this->assertNotEquals($client_secret, $raw_option);
         $this->assertFalse(strpos($raw_option, $client_id));
@@ -436,7 +436,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
             'client_secret' => 'GOCSPX-abcdefghijklmnopqrstuvwxyz123456',
         ));
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/auth');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/auth');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
         $response = rest_get_server()->dispatch($request);
@@ -464,7 +464,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
         $this->api = Drive_API::instance();
         $this->api->init();
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/auth');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/auth');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
         $response = rest_get_server()->dispatch($request);
@@ -481,7 +481,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('GET', '/wpmudev/v1/drive/files');
+        $request = new WP_REST_Request('GET', '/WP_INTEGRATOR_X/v1/drive/files');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
         $response = rest_get_server()->dispatch($request);
@@ -498,7 +498,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('GET', '/wpmudev/v1/drive/files');
+        $request = new WP_REST_Request('GET', '/WP_INTEGRATOR_X/v1/drive/files');
         $request->set_param('page_size', 150); // Over limit
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
@@ -517,7 +517,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('GET', '/wpmudev/v1/drive/files');
+        $request = new WP_REST_Request('GET', '/WP_INTEGRATOR_X/v1/drive/files');
         $request->set_param('page_token', 'invalid@token#'); // Invalid characters
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
@@ -536,7 +536,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/upload');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/upload');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
         $response = rest_get_server()->dispatch($request);
@@ -554,7 +554,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('GET', '/wpmudev/v1/drive/download');
+        $request = new WP_REST_Request('GET', '/WP_INTEGRATOR_X/v1/drive/download');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
         $response = rest_get_server()->dispatch($request);
@@ -572,7 +572,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('GET', '/wpmudev/v1/drive/download');
+        $request = new WP_REST_Request('GET', '/WP_INTEGRATOR_X/v1/drive/download');
         $request->set_param('file_id', 'invalid@file#id');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
@@ -591,7 +591,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/create-folder');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/create-folder');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
         $response = rest_get_server()->dispatch($request);
@@ -609,7 +609,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
     {
         wp_set_current_user($this->admin_user_id);
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/create-folder');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/create-folder');
         $request->set_param('name', 'folder/with\\invalid:characters');
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
@@ -631,7 +631,7 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
 
         $long_name = str_repeat('a', 300); // Over 255 character limit
 
-        $request = new WP_REST_Request('POST', '/wpmudev/v1/drive/create-folder');
+        $request = new WP_REST_Request('POST', '/WP_INTEGRATOR_X/v1/drive/create-folder');
         $request->set_param('name', $long_name);
         $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
 
@@ -752,12 +752,12 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
         wp_set_current_user($this->subscriber_user_id);
 
         $endpoints = array(
-            array('POST', '/wpmudev/v1/drive/save-credentials', array('client_id' => 'test', 'client_secret' => 'test')),
-            array('POST', '/wpmudev/v1/drive/auth', array()),
-            array('GET', '/wpmudev/v1/drive/files', array()),
-            array('POST', '/wpmudev/v1/drive/upload', array()),
-            array('GET', '/wpmudev/v1/drive/download', array('file_id' => 'test123')),
-            array('POST', '/wpmudev/v1/drive/create-folder', array('name' => 'test')),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials', array('client_id' => 'test', 'client_secret' => 'test')),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/auth', array()),
+            array('GET', '/WP_INTEGRATOR_X/v1/drive/files', array()),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/upload', array()),
+            array('GET', '/WP_INTEGRATOR_X/v1/drive/download', array('file_id' => 'test123')),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/create-folder', array('name' => 'test')),
         );
 
         foreach ($endpoints as $endpoint) {
@@ -789,12 +789,12 @@ class Test_Drive_API_REST extends WP_Test_REST_TestCase
         wp_set_current_user($this->admin_user_id);
 
         $endpoints = array(
-            array('POST', '/wpmudev/v1/drive/save-credentials', array('client_id' => 'test', 'client_secret' => 'test')),
-            array('POST', '/wpmudev/v1/drive/auth', array()),
-            array('GET', '/wpmudev/v1/drive/files', array()),
-            array('POST', '/wpmudev/v1/drive/upload', array()),
-            array('GET', '/wpmudev/v1/drive/download', array('file_id' => 'test123')),
-            array('POST', '/wpmudev/v1/drive/create-folder', array('name' => 'test')),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials', array('client_id' => 'test', 'client_secret' => 'test')),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/auth', array()),
+            array('GET', '/WP_INTEGRATOR_X/v1/drive/files', array()),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/upload', array()),
+            array('GET', '/WP_INTEGRATOR_X/v1/drive/download', array('file_id' => 'test123')),
+            array('POST', '/WP_INTEGRATOR_X/v1/drive/create-folder', array('name' => 'test')),
         );
 
         foreach ($endpoints as $endpoint) {

@@ -4,7 +4,7 @@ import GoogleDriveApp from './GoogleDriveApp';
 
 import "./scss/style.scss"
 
-const domElement = document.getElementById( window.wpmudevDriveTest.dom_element_id );
+const domElement = document.getElementById( window.WPIntegratorXDriveTest.dom_element_id );
 
 if ( createRoot ) {
     createRoot( domElement ).render(<StrictMode><GoogleDriveApp/></StrictMode>);

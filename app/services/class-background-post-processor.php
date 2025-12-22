@@ -2,21 +2,21 @@
 /**
  * Background Post Processor service.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Services
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\Services;
+namespace WP_Integrator_X\Services;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 
 class Background_Post_Processor extends Base {
 	/**
@@ -24,7 +24,7 @@ class Background_Post_Processor extends Base {
 	 *
 	 * @var string
 	 */
-	const BACKGROUND_ACTION = 'wpmudev_process_posts_batch';
+	const BACKGROUND_ACTION = 'wp_integrator_x_process_posts_batch';
 
 	/**
 	 * Maximum retry attempts for failed batches.
@@ -62,16 +62,16 @@ class Background_Post_Processor extends Base {
 	public function init() {
 		$this->maintenance_manager = Posts_Maintenance_Manager::instance();
 		$this->logger = Background_Logger::instance();
-		
+
 		// Hook into WordPress action scheduler or use wp_cron
 		add_action( self::BACKGROUND_ACTION, array( $this, 'process_batch' ), 10, 3 );
-		
+
 		// Hook to handle batch processing completion
 		add_action( 'wp_ajax_nopriv_' . self::BACKGROUND_ACTION, array( $this, 'handle_ajax_batch' ) );
 		add_action( 'wp_ajax_' . self::BACKGROUND_ACTION, array( $this, 'handle_ajax_batch' ) );
-		
+
 		// Hook for memory cleanup
-		add_action( 'wpmudev_memory_cleanup', array( $this, 'perform_memory_cleanup' ) );
+		add_action( 'wp_integrator_x_memory_cleanup', array( $this, 'perform_memory_cleanup' ) );
 	}
 
 	/**
@@ -97,11 +97,11 @@ class Background_Post_Processor extends Base {
 	public function process_batch( $post_types, $batch_size, $offset ) {
 		$batch_start_time = microtime( true );
 		$initial_memory = memory_get_usage();
-		
-		$this->logger->log( 'info', sprintf( 
+
+		$this->logger->log( 'info', sprintf(
 			'Starting batch processing: offset=%d, batch_size=%d, memory=%s',
-			$offset, 
-			$batch_size, 
+			$offset,
+			$batch_size,
 			size_format( $initial_memory )
 		) );
 
@@ -116,7 +116,7 @@ class Background_Post_Processor extends Base {
 		}
 
 		$progress = $this->maintenance_manager->get_scan_progress();
-		
+
 		if ( ! $progress ) {
 			$this->logger->log( 'warning', 'No scan progress found, exiting batch processing' );
 			return;
@@ -125,7 +125,7 @@ class Background_Post_Processor extends Base {
 		// Check for retry attempts
 		$retry_count = $progress['retry_count'] ?? 0;
 		if ( $retry_count >= self::MAX_RETRY_ATTEMPTS ) {
-			$this->logger->log( 'error', sprintf( 
+			$this->logger->log( 'error', sprintf(
 				'Maximum retry attempts (%d) reached, stopping processing',
 				self::MAX_RETRY_ATTEMPTS
 			) );
@@ -136,7 +136,7 @@ class Background_Post_Processor extends Base {
 		try {
 			// Get posts to process
 			$post_ids = $this->maintenance_manager->get_posts_to_process( $post_types, $offset, $batch_size );
-			
+
 			if ( empty( $post_ids ) ) {
 				$this->logger->log( 'info', 'No more posts to process, completing' );
 				$this->complete_processing( $progress );
@@ -153,7 +153,7 @@ class Background_Post_Processor extends Base {
 			foreach ( $post_ids as $post_id ) {
 				// Check memory usage before processing each post
 				if ( $this->is_memory_threshold_exceeded() ) {
-					$this->logger->log( 'warning', sprintf( 
+					$this->logger->log( 'warning', sprintf(
 						'Memory threshold exceeded at post %d, performing cleanup',
 						$post_id
 					) );
@@ -161,11 +161,11 @@ class Background_Post_Processor extends Base {
 				}
 
 				$success = $this->maintenance_manager->process_post( $post_id );
-				
+
 				if ( $success ) {
 					$processed_count++;
 				} else {
-					$error_msg = sprintf( __( 'Failed to process post ID: %d', 'wpmudev-plugin-test' ), $post_id );
+					$error_msg = sprintf( __( 'Failed to process post ID: %d', 'wp-integrator-x' ), $post_id );
 					$batch_errors[] = $error_msg;
 					$this->logger->log( 'error', $error_msg );
 				}
@@ -186,8 +186,8 @@ class Background_Post_Processor extends Base {
 
 			$batch_duration = microtime( true ) - $batch_start_time;
 			$memory_used = memory_get_usage() - $initial_memory;
-			
-			$this->logger->log( 'info', sprintf( 
+
+			$this->logger->log( 'info', sprintf(
 				'Batch completed: processed=%d, errors=%d, duration=%.2fs, memory_delta=%s',
 				$processed_count,
 				count( $batch_errors ),
@@ -242,7 +242,7 @@ class Background_Post_Processor extends Base {
 		$error_count = count( $progress['errors'] ?? array() );
 
 		if ( $failed ) {
-			$this->logger->log( 'error', sprintf( 
+			$this->logger->log( 'error', sprintf(
 				'Processing failed after %d seconds: processed=%d/%d posts, batches=%d, errors=%d',
 				$total_duration,
 				$progress['processed_posts'],
@@ -251,7 +251,7 @@ class Background_Post_Processor extends Base {
 				$error_count
 			) );
 		} else {
-			$this->logger->log( 'info', sprintf( 
+			$this->logger->log( 'info', sprintf(
 				'Processing completed successfully in %d seconds: processed=%d posts, batches=%d, errors=%d',
 				$total_duration,
 				$progress['processed_posts'],
@@ -262,7 +262,7 @@ class Background_Post_Processor extends Base {
 
 		// Clear any scheduled events
 		wp_clear_scheduled_hook( self::BACKGROUND_ACTION );
-		
+
 		// Perform final memory cleanup
 		$this->perform_memory_cleanup();
 	}
@@ -280,19 +280,19 @@ class Background_Post_Processor extends Base {
 	private function handle_processing_error( $exception, $progress, $post_types, $batch_size, $offset ) {
 		$retry_count = $progress['retry_count'] ?? 0;
 		$retry_count++;
-		
-		$error_message = sprintf( 
-			__( 'Batch processing error (attempt %d/%d): %s', 'wpmudev-plugin-test' ), 
+
+		$error_message = sprintf(
+			__( 'Batch processing error (attempt %d/%d): %s', 'wp-integrator-x' ),
 			$retry_count,
 			self::MAX_RETRY_ATTEMPTS,
-			$exception->getMessage() 
+			$exception->getMessage()
 		);
 
 		$progress['errors'][] = $error_message;
 		$progress['retry_count'] = $retry_count;
 
 		$this->logger->log( 'error', $error_message );
-		$this->logger->log( 'debug', sprintf( 
+		$this->logger->log( 'debug', sprintf(
 			'Error details: File=%s, Line=%d, Trace=%s',
 			$exception->getFile(),
 			$exception->getLine(),
@@ -304,18 +304,18 @@ class Background_Post_Processor extends Base {
 			$progress['is_complete'] = true;
 			$progress['completion_status'] = 'failed';
 		} else {
-			$this->logger->log( 'info', sprintf( 
+			$this->logger->log( 'info', sprintf(
 				'Scheduling retry attempt %d in %d seconds',
 				$retry_count,
 				$this->get_retry_delay( $retry_count )
 			) );
-			
+
 			// Schedule retry with exponential backoff
 			$retry_delay = $this->get_retry_delay( $retry_count );
-			wp_schedule_single_event( 
-				time() + $retry_delay, 
-				self::BACKGROUND_ACTION, 
-				array( $post_types, $batch_size, $offset ) 
+			wp_schedule_single_event(
+				time() + $retry_delay,
+				self::BACKGROUND_ACTION,
+				array( $post_types, $batch_size, $offset )
 			);
 		}
 
@@ -330,9 +330,9 @@ class Background_Post_Processor extends Base {
 	public function handle_ajax_batch() {
 		// This method can be used as a fallback if wp_cron is not working
 		// It allows processing to continue via AJAX calls
-		
-		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'wpmudev_background_processing' ) ) {
-			wp_die( __( 'Security check failed.', 'wpmudev-plugin-test' ) );
+
+		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'wp_integrator_x_background_processing' ) ) {
+			wp_die( __( 'Security check failed.', 'wp-integrator-x' ) );
 		}
 
 		$post_types = isset( $_POST['post_types'] ) ? array_map( 'sanitize_text_field', $_POST['post_types'] ) : array();
@@ -341,7 +341,7 @@ class Background_Post_Processor extends Base {
 
 		$this->process_batch( $post_types, $batch_size, $offset );
 
-		wp_send_json_success( array( 'message' => __( 'Batch processed successfully.', 'wpmudev-plugin-test' ) ) );
+		wp_send_json_success( array( 'message' => __( 'Batch processed successfully.', 'wp-integrator-x' ) ) );
 	}
 
 	/**
@@ -351,20 +351,20 @@ class Background_Post_Processor extends Base {
 	 */
 	public function get_processing_status() {
 		$progress = $this->maintenance_manager->get_scan_progress();
-		
+
 		if ( ! $progress ) {
 			return array(
 				'is_processing' => false,
-				'message' => __( 'No processing in progress.', 'wpmudev-plugin-test' ),
+				'message' => __( 'No processing in progress.', 'wp-integrator-x' ),
 			);
 		}
 
 		return array(
 			'is_processing' => ! $progress['is_complete'],
 			'progress' => $progress,
-			'message' => $progress['is_complete'] 
-				? __( 'Processing completed.', 'wpmudev-plugin-test' )
-				: __( 'Processing in progress.', 'wpmudev-plugin-test' ),
+			'message' => $progress['is_complete']
+				? __( 'Processing completed.', 'wp-integrator-x' )
+				: __( 'Processing in progress.', 'wp-integrator-x' ),
 		);
 	}
 
@@ -375,14 +375,14 @@ class Background_Post_Processor extends Base {
 	 */
 	public function stop_processing() {
 		$progress = $this->maintenance_manager->get_scan_progress();
-		
+
 		if ( ! $progress || $progress['is_complete'] ) {
 			return false;
 		}
 
 		// Mark as complete to stop further processing
 		$progress['is_complete'] = true;
-		$progress['errors'][] = __( 'Processing stopped by user.', 'wpmudev-plugin-test' );
+		$progress['errors'][] = __( 'Processing stopped by user.', 'wp-integrator-x' );
 
 		$this->maintenance_manager->update_scan_progress( $progress );
 
@@ -401,7 +401,7 @@ class Background_Post_Processor extends Base {
 	 */
 	public function retry_processing( $post_types, $batch_size = 50 ) {
 		$progress = $this->maintenance_manager->get_scan_progress();
-		
+
 		if ( ! $progress ) {
 			$this->logger->log( 'warning', 'No progress found for retry processing' );
 			return false;
@@ -414,7 +414,7 @@ class Background_Post_Processor extends Base {
 
 		$this->maintenance_manager->update_scan_progress( $progress );
 
-		$this->logger->log( 'info', sprintf( 
+		$this->logger->log( 'info', sprintf(
 			'Retrying processing from offset %d with batch size %d',
 			$progress['processed_posts'],
 			$batch_size
@@ -435,12 +435,12 @@ class Background_Post_Processor extends Base {
 	private function is_memory_threshold_exceeded() {
 		$memory_limit = $this->get_memory_limit_bytes();
 		$current_usage = memory_get_usage();
-		
+
 		if ( $memory_limit === -1 ) {
 			// No memory limit set
 			return false;
 		}
-		
+
 		$usage_percentage = $current_usage / $memory_limit;
 		return $usage_percentage > self::MEMORY_THRESHOLD;
 	}
@@ -452,14 +452,14 @@ class Background_Post_Processor extends Base {
 	 */
 	private function get_memory_limit_bytes() {
 		$memory_limit = ini_get( 'memory_limit' );
-		
+
 		if ( $memory_limit === '-1' ) {
 			return -1;
 		}
-		
+
 		$unit = strtolower( substr( $memory_limit, -1 ) );
 		$value = (int) $memory_limit;
-		
+
 		switch ( $unit ) {
 			case 'g':
 				$value *= 1024 * 1024 * 1024;
@@ -471,7 +471,7 @@ class Background_Post_Processor extends Base {
 				$value *= 1024;
 				break;
 		}
-		
+
 		return $value;
 	}
 
@@ -483,18 +483,18 @@ class Background_Post_Processor extends Base {
 	public function perform_memory_cleanup() {
 		// Clear WordPress object cache
 		wp_cache_flush();
-		
+
 		// Clear WordPress transients cache if available
 		if ( function_exists( 'wp_cache_flush_group' ) ) {
 			wp_cache_flush_group( 'transient' );
 		}
-		
+
 		// Force garbage collection
 		if ( function_exists( 'gc_collect_cycles' ) ) {
 			gc_collect_cycles();
 		}
-		
-		$this->logger->log( 'debug', sprintf( 
+
+		$this->logger->log( 'debug', sprintf(
 			'Memory cleanup performed: current usage=%s, peak usage=%s',
 			size_format( memory_get_usage() ),
 			size_format( memory_get_peak_usage() )
@@ -519,18 +519,18 @@ class Background_Post_Processor extends Base {
 	 */
 	public function get_processing_statistics() {
 		$progress = $this->maintenance_manager->get_scan_progress();
-		
+
 		if ( ! $progress ) {
 			return array(
 				'is_processing' => false,
-				'message' => __( 'No processing in progress.', 'wpmudev-plugin-test' ),
+				'message' => __( 'No processing in progress.', 'wp-integrator-x' ),
 			);
 		}
 
 		$current_time = time();
 		$elapsed_time = $current_time - $progress['start_time'];
 		$posts_per_second = $elapsed_time > 0 ? $progress['processed_posts'] / $elapsed_time : 0;
-		
+
 		$statistics = array(
 			'is_processing' => ! $progress['is_complete'],
 			'progress' => $progress,
@@ -559,23 +559,23 @@ class Background_Post_Processor extends Base {
 	 */
 	public function force_stop_processing() {
 		$progress = $this->maintenance_manager->get_scan_progress();
-		
+
 		if ( ! $progress ) {
 			return false;
 		}
 
 		// Clear all scheduled events
 		wp_clear_scheduled_hook( self::BACKGROUND_ACTION );
-		
+
 		// Mark as stopped
 		$progress['is_complete'] = true;
 		$progress['completion_status'] = 'stopped';
-		$progress['errors'][] = __( 'Processing forcefully stopped by user.', 'wpmudev-plugin-test' );
+		$progress['errors'][] = __( 'Processing forcefully stopped by user.', 'wp-integrator-x' );
 
 		$this->maintenance_manager->update_scan_progress( $progress );
-		
+
 		$this->logger->log( 'warning', 'Processing forcefully stopped by user' );
-		
+
 		// Perform cleanup
 		$this->perform_memory_cleanup();
 

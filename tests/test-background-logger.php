@@ -2,7 +2,7 @@
 /**
  * Class BackgroundLoggerTest
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,7 +13,7 @@ class BackgroundLoggerTest extends WP_UnitTestCase {
 	/**
 	 * Background Logger instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Logger
+	 * @var \WP_Integrator_X\Services\Background_Logger
 	 */
 	private $logger;
 
@@ -23,7 +23,7 @@ class BackgroundLoggerTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 		
-		$this->logger = \WPMUDEV\PluginTest\Services\Background_Logger::instance();
+		$this->logger = \WP_Integrator_X\Services\Background_Logger::instance();
 		$this->logger->init();
 		
 		// Clear existing logs
@@ -38,7 +38,7 @@ class BackgroundLoggerTest extends WP_UnitTestCase {
 		$this->logger->clear_logs();
 		
 		// Clear scheduled events
-		wp_clear_scheduled_hook( 'wpmudev_cleanup_background_logs' );
+		wp_clear_scheduled_hook( 'WP_INTEGRATOR_X_cleanup_background_logs' );
 		
 		parent::tearDown();
 	}
@@ -48,11 +48,11 @@ class BackgroundLoggerTest extends WP_UnitTestCase {
 	 */
 	public function test_logger_init() {
 		// Verify cleanup event is scheduled
-		$scheduled = wp_next_scheduled( 'wpmudev_cleanup_background_logs' );
+		$scheduled = wp_next_scheduled( 'WP_INTEGRATOR_X_cleanup_background_logs' );
 		$this->assertNotFalse( $scheduled );
 		
 		// Verify action is registered
-		$this->assertTrue( has_action( 'wpmudev_cleanup_background_logs' ) );
+		$this->assertTrue( has_action( 'WP_INTEGRATOR_X_cleanup_background_logs' ) );
 	}
 
 	/**
@@ -211,9 +211,9 @@ class BackgroundLoggerTest extends WP_UnitTestCase {
 		$this->logger->info( 'Recent message 2' );
 		
 		// Manually add old logs to the option
-		$current_logs = get_option( 'wpmudev_background_processing_logs', array() );
+		$current_logs = get_option( 'WP_INTEGRATOR_X_background_processing_logs', array() );
 		$all_logs = array_merge( $old_logs, $current_logs );
-		update_option( 'wpmudev_background_processing_logs', $all_logs );
+		update_option( 'WP_INTEGRATOR_X_background_processing_logs', $all_logs );
 		
 		// Verify we have 7 logs total
 		$logs_before = $this->logger->get_logs( null, 100 );
@@ -248,7 +248,7 @@ class BackgroundLoggerTest extends WP_UnitTestCase {
 		
 		// Verify file content
 		$content = file_get_contents( $export_file );
-		$this->assertStringContains( 'WPMUDEV Background Processing Logs Export', $content );
+		$this->assertStringContains( 'WP_INTEGRATOR_X Background Processing Logs Export', $content );
 		$this->assertStringContains( 'Export test message 1', $content );
 		$this->assertStringContains( 'Export test warning', $content );
 		$this->assertStringContains( 'Export test error', $content );

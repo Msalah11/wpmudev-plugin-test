@@ -2,7 +2,7 @@
 /**
  * Posts Maintenance Edge Cases Test Suite
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,7 +13,7 @@ class PostsMaintenanceEdgeCasesTest extends WP_UnitTestCase {
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
@@ -30,7 +30,7 @@ class PostsMaintenanceEdgeCasesTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
 		$this->maintenance_manager->init();
 		$this->maintenance_manager->clear_scan_progress();
 	}
@@ -106,8 +106,8 @@ class PostsMaintenanceEdgeCasesTest extends WP_UnitTestCase {
 
 		// Add existing meta to some posts
 		$old_timestamp = time() - 3600; // 1 hour ago
-		update_post_meta($post_ids[0], 'wpmudev_test_last_scan', $old_timestamp);
-		update_post_meta($post_ids[1], 'wpmudev_test_last_scan', $old_timestamp);
+		update_post_meta($post_ids[0], 'WP_INTEGRATOR_X_test_last_scan', $old_timestamp);
+		update_post_meta($post_ids[1], 'WP_INTEGRATOR_X_test_last_scan', $old_timestamp);
 
 		// Process posts
 		foreach ($post_ids as $post_id) {
@@ -116,7 +116,7 @@ class PostsMaintenanceEdgeCasesTest extends WP_UnitTestCase {
 
 		// Verify all posts have updated timestamps
 		foreach ($post_ids as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertGreaterThan($old_timestamp, $meta_value);
 		}
 	}
@@ -307,7 +307,7 @@ class PostsMaintenanceEdgeCasesTest extends WP_UnitTestCase {
 			$this->assertTrue($result);
 
 			// Verify meta was added
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertNotEmpty($meta_value);
 		}
 	}

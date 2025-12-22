@@ -2,16 +2,16 @@
 /**
  * Singleton class for all classes.
  *
- * @link    https://wpmudev.com/
+ * @link    https://msalah.dev/
  * @since   1.0.0
  *
- * @author  WPMUDEV (https://wpmudev.com)
- * @package WPMUDEV_PluginTest
+ * @author  WP Integrator X (https://msalah.dev)
+ * @package WP_Integrator_X
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest;
+namespace WP_Integrator_X\Core;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
@@ -19,7 +19,7 @@ defined( 'WPINC' ) || die;
 /**
  * Class Singleton
  *
- * @package WPMUDEV\PluginTest
+ * @package WP_Integrator_X\Core
  */
 abstract class Singleton {
 

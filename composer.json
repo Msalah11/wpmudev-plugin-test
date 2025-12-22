@@ -1,6 +1,6 @@
 {
-  "name": "wpmudev/plugintest",
-  "description": "A plugin focused on testing coding skills.",
+  "name": "wp-integrator-x/wp-integrator-x",
+  "description": "Advanced integrations, background jobs, and APIs for WordPress.",
   "type": "project",
   "config": {
     "platform": {
@@ -10,12 +10,12 @@
       "dealerdirect/phpcodesniffer-composer-installer": true
     }
   },
-  "homepage": "https://wpmudev.com/",
+  "homepage": "https://msalah.dev/",
   "license": "GPL-2.0+",
   "authors": [
     {
-      "name": "Incsub",
-      "homepage": "https://wpmudev.com"
+      "name": "Mohamed Salah",
+      "homepage": "https://msalah.dev/"
     }
   ],
   "require": {

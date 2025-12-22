@@ -2,18 +2,18 @@
 /**
  * Base class for all endpoint classes.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Core
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest;
+namespace WP_Integrator_X\Core;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 use WP_REST_Response;
 use WP_REST_Controller;
 
@@ -57,7 +57,7 @@ class Endpoint extends WP_REST_Controller {
 	 */
 	protected function __construct() {
 		// Setup namespace of the endpoint.
-		$this->namespace = 'wpmudev/v' . $this->version;
+		$this->namespace = 'wp-integrator-x/v' . $this->version;
 
 		// If the single instance hasn't been set, set it now.
 		$this->register_hooks();
@@ -115,7 +115,7 @@ class Endpoint extends WP_REST_Controller {
 		 * @since 1.0.0
 		 *
 		 */
-		return apply_filters( 'wpmudev_plugintest_rest_settings_permission', $capable, $request );
+		return apply_filters( 'wp_integrator_x_rest_settings_permission', $capable, $request );
 	}
 
 	/**

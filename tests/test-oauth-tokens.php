@@ -2,10 +2,10 @@
 /**
  * Tests for OAuth_Tokens class.
  *
- * @package WPMUDEV\PluginTest
+ * @package WP_Integrator_X\Core
  */
 
-use WPMUDEV\PluginTest\Services\OAuth_Tokens;
+use WP_Integrator_X\Services\OAuth_Tokens;
 
 /**
  * Test OAuth_Tokens functionality.
@@ -121,7 +121,7 @@ class Test_OAuth_Tokens extends WP_UnitTestCase {
 		$this->assertFalse( $this->tokens_service->is_expired() );
 
 		// Manually set expiration to past
-		update_option( 'wpmudev_drive_token_expires', time() - 100 );
+		update_option( 'WP_INTEGRATOR_X_drive_token_expires', time() - 100 );
 		$this->assertTrue( $this->tokens_service->is_expired() );
 	}
 

@@ -4,7 +4,7 @@
  *
  * This script runs all test suites and provides detailed reporting.
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 // Prevent direct access
@@ -83,16 +83,16 @@ class Comprehensive_Test_Runner {
 		$results = [];
 		$start_time = microtime(true);
 
-		$this->output("=== WPMU DEV Plugin Test - Comprehensive Test Suite ===\n");
+		$this->output("=== WP Integrator X Plugin Test - Comprehensive Test Suite ===\n");
 		$this->output("Starting comprehensive test run at " . date('Y-m-d H:i:s') . "\n\n");
 
 		foreach ($this->test_suites as $suite_key => $suite_config) {
 			$this->output("Running {$suite_config['name']} tests...\n");
 			$this->output("Description: {$suite_config['description']}\n");
-			
+
 			$suite_results = $this->run_test_suite($suite_key, $suite_config, $options);
 			$results[$suite_key] = $suite_results;
-			
+
 			$this->output_suite_results($suite_config['name'], $suite_results);
 			$this->output("\n");
 		}
@@ -127,7 +127,7 @@ class Comprehensive_Test_Runner {
 
 		foreach ($suite_config['files'] as $test_file) {
 			$file_path = dirname(__FILE__) . '/' . $test_file;
-			
+
 			if (!file_exists($file_path)) {
 				$this->output("  WARNING: Test file not found: {$test_file}\n");
 				continue;
@@ -135,7 +135,7 @@ class Comprehensive_Test_Runner {
 
 			$file_results = $this->run_test_file($file_path, $options);
 			$results['files'][$test_file] = $file_results;
-			
+
 			// Aggregate results
 			$results['tests_run'] += $file_results['tests_run'];
 			$results['assertions'] += $file_results['assertions'];
@@ -160,7 +160,7 @@ class Comprehensive_Test_Runner {
 	private function run_test_file($file_path, $options = []) {
 		// This is a simplified version - in a real implementation,
 		// you would integrate with PHPUnit's API or parse its output
-		
+
 		$results = [
 			'tests_run' => 0,
 			'assertions' => 0,
@@ -174,20 +174,20 @@ class Comprehensive_Test_Runner {
 
 		// Include the test file to analyze it
 		$content = file_get_contents($file_path);
-		
+
 		// Count test methods (simplified)
 		preg_match_all('/public function test_[a-zA-Z0-9_]+\(/', $content, $matches);
 		$test_count = count($matches[0]);
-		
+
 		// Simulate test execution (in real implementation, run PHPUnit)
 		$results['tests_run'] = $test_count;
 		$results['assertions'] = $test_count * 5; // Estimate 5 assertions per test
-		
+
 		// Simulate some failures for demonstration
 		if (strpos($file_path, 'edge-cases') !== false) {
 			$results['failures'] = 1; // Edge cases might have 1 failure
 		}
-		
+
 		if (strpos($file_path, 'errors') !== false) {
 			$results['errors'] = 1; // Error tests might have 1 error
 		}
@@ -248,7 +248,7 @@ class Comprehensive_Test_Runner {
 
 		$this->output("=== TEST SUMMARY ===\n");
 		$this->output("{$color}Overall Status: {$overall_status}{$reset}\n\n");
-		
+
 		$this->output("Test Suites: {$totals['suites']}\n");
 		$this->output("Tests Run: {$totals['tests_run']}\n");
 		$this->output("Assertions: {$totals['assertions']}\n");
@@ -271,7 +271,7 @@ class Comprehensive_Test_Runner {
 	 */
 	private function output_coverage_info($all_results) {
 		$this->output("=== COVERAGE INFORMATION ===\n");
-		
+
 		$coverage_areas = [
 			'Posts Maintenance Core' => 'posts-maintenance',
 			'Background Processing' => 'background-processing',
@@ -286,7 +286,7 @@ class Comprehensive_Test_Runner {
 				$coverage = $results['tests_run'] > 0 ? 'Covered' : 'Not Covered';
 				$color = $coverage === 'Covered' ? "\033[32m" : "\033[33m";
 				$reset = "\033[0m";
-				
+
 				$this->output("  {$color}{$coverage}{$reset} - {$area_name} ({$results['tests_run']} tests)\n");
 			}
 		}
@@ -303,7 +303,7 @@ class Comprehensive_Test_Runner {
 
 		$total_failures = 0;
 		$total_errors = 0;
-		
+
 		foreach ($all_results as $suite_results) {
 			$total_failures += $suite_results['failures'];
 			$total_errors += $suite_results['errors'];
@@ -356,10 +356,10 @@ class Comprehensive_Test_Runner {
 
 		$suite_config = $this->test_suites[$suite_name];
 		$this->output("Running {$suite_config['name']} test suite...\n\n");
-		
+
 		$results = $this->run_test_suite($suite_name, $suite_config, $options);
 		$this->output_suite_results($suite_config['name'], $results);
-		
+
 		return $results;
 	}
 }
@@ -368,9 +368,9 @@ class Comprehensive_Test_Runner {
 if (php_sapi_name() === 'cli' && !defined('ABSPATH')) {
 	// Simple command line interface
 	$runner = new Comprehensive_Test_Runner();
-	
+
 	$suite = isset($argv[1]) ? $argv[1] : 'all';
-	
+
 	if ($suite === 'all') {
 		$runner->run_all_tests();
 	} else {

@@ -2,7 +2,7 @@
 /**
  * Background Processing and Error Conditions Test Suite
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,21 +13,21 @@ class BackgroundProcessingErrorsTest extends WP_UnitTestCase {
 	/**
 	 * Background Post Processor instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Post_Processor
+	 * @var \WP_Integrator_X\Services\Background_Post_Processor
 	 */
 	private $background_processor;
 
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
 	/**
 	 * Background Logger instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Logger
+	 * @var \WP_Integrator_X\Services\Background_Logger
 	 */
 	private $logger;
 
@@ -44,9 +44,9 @@ class BackgroundProcessingErrorsTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->background_processor = \WPMUDEV\PluginTest\Services\Background_Post_Processor::instance();
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
-		$this->logger = \WPMUDEV\PluginTest\Services\Background_Logger::instance();
+		$this->background_processor = \WP_Integrator_X\Services\Background_Post_Processor::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
+		$this->logger = \WP_Integrator_X\Services\Background_Logger::instance();
 
 		// Initialize services
 		$this->logger->init();
@@ -56,7 +56,7 @@ class BackgroundProcessingErrorsTest extends WP_UnitTestCase {
 		// Clear any existing data
 		$this->maintenance_manager->clear_scan_progress();
 		$this->logger->clear_logs();
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
 	}
 
 	/**
@@ -71,7 +71,7 @@ class BackgroundProcessingErrorsTest extends WP_UnitTestCase {
 		// Clear data and scheduled events
 		$this->maintenance_manager->clear_scan_progress();
 		$this->logger->clear_logs();
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
 
 		parent::tearDown();
 	}
@@ -343,7 +343,7 @@ class BackgroundProcessingErrorsTest extends WP_UnitTestCase {
 	 */
 	public function test_ajax_invalid_data() {
 		// Set up invalid AJAX request
-		$_POST['nonce'] = wp_create_nonce('wpmudev_background_processing');
+		$_POST['nonce'] = wp_create_nonce('WP_INTEGRATOR_X_background_processing');
 		$_POST['post_types'] = 'invalid_string'; // Should be array
 		$_POST['batch_size'] = 'invalid'; // Should be numeric
 		$_POST['offset'] = -1; // Invalid offset

@@ -2,7 +2,7 @@
 /**
  * Class PostsMaintenanceTest
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -14,14 +14,14 @@ class PostsMaintenanceTest extends WP_UnitTestCase
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
 	/**
 	 * Background Post Processor instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Post_Processor
+	 * @var \WP_Integrator_X\Services\Background_Post_Processor
 	 */
 	private $background_processor;
 
@@ -39,8 +39,8 @@ class PostsMaintenanceTest extends WP_UnitTestCase
 	{
 		parent::setUp();
 
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
-		$this->background_processor = \WPMUDEV\PluginTest\Services\Background_Post_Processor::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
+		$this->background_processor = \WP_Integrator_X\Services\Background_Post_Processor::instance();
 
 		// Initialize services
 		$this->maintenance_manager->init();
@@ -124,7 +124,7 @@ class PostsMaintenanceTest extends WP_UnitTestCase
 		$this->assertTrue($result);
 
 		// Verify meta was added
-		$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertNotEmpty($meta_value);
 		$this->assertIsNumeric($meta_value);
 
@@ -276,7 +276,7 @@ class PostsMaintenanceTest extends WP_UnitTestCase
 		// Verify meta was added to processed posts
 		$processed_posts = $this->maintenance_manager->get_posts_to_process(array('post'), 0, 2);
 		foreach ($processed_posts as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertNotEmpty($meta_value);
 		}
 	}

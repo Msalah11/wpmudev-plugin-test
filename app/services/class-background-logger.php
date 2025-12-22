@@ -2,21 +2,21 @@
 /**
  * Background Logger service for background processing operations.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Services
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\Services;
+namespace WP_Integrator_X\Services;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 
 class Background_Logger extends Base {
 	/**
@@ -39,7 +39,7 @@ class Background_Logger extends Base {
 	 *
 	 * @var string
 	 */
-	const LOG_OPTION_KEY = 'wpmudev_background_processing_logs';
+	const LOG_OPTION_KEY = 'wp_integrator_x_background_processing_logs';
 
 	/**
 	 * Current log level threshold.
@@ -67,22 +67,22 @@ class Background_Logger extends Base {
 	 */
 	public function init() {
 		// Set default log level based on WP_DEBUG
-		$this->log_level_threshold = defined( 'WP_DEBUG' ) && WP_DEBUG 
-			? self::LOG_LEVEL_DEBUG 
+		$this->log_level_threshold = defined( 'WP_DEBUG' ) && WP_DEBUG
+			? self::LOG_LEVEL_DEBUG
 			: self::LOG_LEVEL_INFO;
 
 		// Allow filtering of log level
-		$this->log_level_threshold = apply_filters( 
-			'wpmudev_background_logger_level', 
-			$this->log_level_threshold 
+		$this->log_level_threshold = apply_filters(
+			'wp_integrator_x_background_logger_level',
+			$this->log_level_threshold
 		);
 
 		// Schedule log cleanup
-		if ( ! wp_next_scheduled( 'wpmudev_cleanup_background_logs' ) ) {
-			wp_schedule_event( time(), 'daily', 'wpmudev_cleanup_background_logs' );
+		if ( ! wp_next_scheduled( 'wp_integrator_x_cleanup_background_logs' ) ) {
+			wp_schedule_event( time(), 'daily', 'wp_integrator_x_cleanup_background_logs' );
 		}
 
-		add_action( 'wpmudev_cleanup_background_logs', array( $this, 'cleanup_old_logs' ) );
+		add_action( 'wp_integrator_x_cleanup_background_logs', array( $this, 'cleanup_old_logs' ) );
 	}
 
 	/**
@@ -110,8 +110,8 @@ class Background_Logger extends Base {
 
 		// Add to WordPress error log for errors and warnings
 		if ( in_array( $level, array( self::LOG_LEVEL_ERROR, self::LOG_LEVEL_WARNING ), true ) ) {
-			error_log( sprintf( 
-				'WPMUDEV Background Processing [%s]: %s',
+			error_log( sprintf(
+				'WP Integrator X Background Processing [%s]: %s',
 				strtoupper( $level ),
 				$message
 			) );
@@ -121,7 +121,7 @@ class Background_Logger extends Base {
 		$this->store_log_entry( $log_entry );
 
 		// Fire action for external logging systems
-		do_action( 'wpmudev_background_log', $level, $message, $context );
+		do_action( 'wp_integrator_x_background_log', $level, $message, $context );
 	}
 
 	/**
@@ -190,15 +190,15 @@ class Background_Logger extends Base {
 	 */
 	private function store_log_entry( $log_entry ) {
 		$logs = get_option( self::LOG_OPTION_KEY, array() );
-		
+
 		// Add new entry
 		$logs[] = $log_entry;
-		
+
 		// Keep only the most recent entries
 		if ( count( $logs ) > self::MAX_LOG_ENTRIES ) {
 			$logs = array_slice( $logs, -self::MAX_LOG_ENTRIES );
 		}
-		
+
 		update_option( self::LOG_OPTION_KEY, $logs );
 	}
 
@@ -212,19 +212,19 @@ class Background_Logger extends Base {
 	 */
 	public function get_logs( $level = null, $limit = 100, $offset = 0 ) {
 		$logs = get_option( self::LOG_OPTION_KEY, array() );
-		
+
 		// Filter by level if specified
 		if ( $level && isset( $this->log_levels[ $level ] ) ) {
 			$logs = array_filter( $logs, function( $log ) use ( $level ) {
 				return $log['level'] === $level;
 			} );
 		}
-		
+
 		// Sort by timestamp (newest first)
 		usort( $logs, function( $a, $b ) {
 			return $b['timestamp'] - $a['timestamp'];
 		} );
-		
+
 		// Apply pagination
 		return array_slice( $logs, $offset, $limit );
 	}
@@ -236,7 +236,7 @@ class Background_Logger extends Base {
 	 */
 	public function get_log_statistics() {
 		$logs = get_option( self::LOG_OPTION_KEY, array() );
-		
+
 		$stats = array(
 			'total' => count( $logs ),
 			'by_level' => array(),
@@ -244,35 +244,35 @@ class Background_Logger extends Base {
 			'oldest_entry' => null,
 			'newest_entry' => null,
 		);
-		
+
 		// Initialize level counts
 		foreach ( $this->log_levels as $level => $priority ) {
 			$stats['by_level'][ $level ] = 0;
 		}
-		
+
 		if ( empty( $logs ) ) {
 			return $stats;
 		}
-		
+
 		// Count by level and find recent errors
 		$one_hour_ago = time() - HOUR_IN_SECONDS;
 		$timestamps = array();
-		
+
 		foreach ( $logs as $log ) {
 			if ( isset( $stats['by_level'][ $log['level'] ] ) ) {
 				$stats['by_level'][ $log['level'] ]++;
 			}
-			
+
 			if ( $log['level'] === self::LOG_LEVEL_ERROR && $log['timestamp'] > $one_hour_ago ) {
 				$stats['recent_errors']++;
 			}
-			
+
 			$timestamps[] = $log['timestamp'];
 		}
-		
+
 		$stats['oldest_entry'] = min( $timestamps );
 		$stats['newest_entry'] = max( $timestamps );
-		
+
 		return $stats;
 	}
 
@@ -283,11 +283,11 @@ class Background_Logger extends Base {
 	 */
 	public function clear_logs() {
 		$result = delete_option( self::LOG_OPTION_KEY );
-		
+
 		if ( $result ) {
 			$this->log( self::LOG_LEVEL_INFO, 'All background processing logs cleared' );
 		}
-		
+
 		return $result;
 	}
 
@@ -298,29 +298,29 @@ class Background_Logger extends Base {
 	 */
 	public function cleanup_old_logs() {
 		$logs = get_option( self::LOG_OPTION_KEY, array() );
-		
+
 		if ( empty( $logs ) ) {
 			return;
 		}
-		
+
 		$original_count = count( $logs );
-		
+
 		// Remove entries older than 30 days
 		$thirty_days_ago = time() - ( 30 * DAY_IN_SECONDS );
 		$logs = array_filter( $logs, function( $log ) use ( $thirty_days_ago ) {
 			return $log['timestamp'] > $thirty_days_ago;
 		} );
-		
+
 		// Ensure we don't exceed max entries
 		if ( count( $logs ) > self::MAX_LOG_ENTRIES ) {
 			$logs = array_slice( $logs, -self::MAX_LOG_ENTRIES );
 		}
-		
+
 		$cleaned_count = $original_count - count( $logs );
-		
+
 		if ( $cleaned_count > 0 ) {
 			update_option( self::LOG_OPTION_KEY, $logs );
-			$this->log( self::LOG_LEVEL_INFO, sprintf( 
+			$this->log( self::LOG_LEVEL_INFO, sprintf(
 				'Cleaned up %d old log entries, %d entries remaining',
 				$cleaned_count,
 				count( $logs )
@@ -337,42 +337,42 @@ class Background_Logger extends Base {
 	 */
 	public function export_logs( $level = null, $days = 7 ) {
 		$logs = get_option( self::LOG_OPTION_KEY, array() );
-		
+
 		if ( empty( $logs ) ) {
 			return false;
 		}
-		
+
 		// Filter by date
 		$cutoff_time = time() - ( $days * DAY_IN_SECONDS );
 		$logs = array_filter( $logs, function( $log ) use ( $cutoff_time ) {
 			return $log['timestamp'] > $cutoff_time;
 		} );
-		
+
 		// Filter by level if specified
 		if ( $level && isset( $this->log_levels[ $level ] ) ) {
 			$logs = array_filter( $logs, function( $log ) use ( $level ) {
 				return $log['level'] === $level;
 			} );
 		}
-		
+
 		if ( empty( $logs ) ) {
 			return false;
 		}
-		
+
 		// Sort by timestamp
 		usort( $logs, function( $a, $b ) {
 			return $a['timestamp'] - $b['timestamp'];
 		} );
-		
+
 		// Generate export content
-		$content = "WPMUDEV Background Processing Logs Export\n";
+		$content = "WP Integrator X Background Processing Logs Export\n";
 		$content .= "Generated: " . current_time( 'Y-m-d H:i:s' ) . "\n";
 		$content .= "Period: Last {$days} days\n";
 		if ( $level ) {
 			$content .= "Level: " . strtoupper( $level ) . "\n";
 		}
 		$content .= str_repeat( '=', 50 ) . "\n\n";
-		
+
 		foreach ( $logs as $log ) {
 			$content .= sprintf(
 				"[%s] %s: %s\n",
@@ -380,28 +380,28 @@ class Background_Logger extends Base {
 				strtoupper( $log['level'] ),
 				$log['message']
 			);
-			
+
 			if ( ! empty( $log['context'] ) ) {
 				$content .= "Context: " . wp_json_encode( $log['context'] ) . "\n";
 			}
-			
+
 			$content .= sprintf(
 				"Memory: %s (Peak: %s)\n\n",
 				size_format( $log['memory'] ),
 				size_format( $log['peak_memory'] )
 			);
 		}
-		
+
 		// Save to uploads directory
 		$upload_dir = wp_upload_dir();
-		$filename = sprintf( 
-			'wpmudev-background-logs-%s.txt',
+		$filename = sprintf(
+			'wp-integrator-x-background-logs-%s.txt',
 			date( 'Y-m-d-H-i-s' )
 		);
 		$filepath = $upload_dir['path'] . '/' . $filename;
-		
+
 		$result = file_put_contents( $filepath, $content );
-		
+
 		return $result !== false ? $filepath : false;
 	}
 }

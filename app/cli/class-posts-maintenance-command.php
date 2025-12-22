@@ -2,22 +2,22 @@
 /**
  * WP-CLI Commands for Posts Maintenance functionality.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\App\CLI
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\App\CLI;
+namespace WP_Integrator_X\App\CLI;
 
 // Abort if called directly.
 defined('WPINC') || die;
 
-use WPMUDEV\PluginTest\Base;
-use WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager;
+use WP_Integrator_X\Core\Base;
+use WP_Integrator_X\Services\Posts_Maintenance_Manager;
 use WP_CLI;
 
 /**
@@ -47,7 +47,7 @@ class Posts_Maintenance_Command extends Base
 		$this->maintenance_manager = Posts_Maintenance_Manager::instance();
 
 		// Register the command
-		WP_CLI::add_command('wpmudev posts-maintenance', $this);
+		WP_CLI::add_command('wp-integrator-x posts-maintenance', $this);
 	}
 
 	/**
@@ -67,13 +67,13 @@ class Posts_Maintenance_Command extends Base
 	 * ## EXAMPLES
 	 *
 	 *     # Scan all posts and pages
-	 *     wp wpmudev posts-maintenance scan
+	 *     wp wp-integrator-x posts-maintenance scan
 	 *
 	 *     # Scan only posts with custom batch size
-	 *     wp wpmudev posts-maintenance scan --post-types=post --batch-size=100
+	 *     wp wp-integrator-x posts-maintenance scan --post-types=post --batch-size=100
 	 *
 	 *     # Dry run to see what would be processed
-	 *     wp wpmudev posts-maintenance scan --dry-run
+	 *     wp wp-integrator-x posts-maintenance scan --dry-run
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -87,23 +87,23 @@ class Posts_Maintenance_Command extends Base
 
 		// Validate arguments
 		if (empty($post_types)) {
-			WP_CLI::error(__('No valid post types specified. Available post types: ' . implode(', ', $this->get_public_post_types()), 'wpmudev-plugin-test'));
+			WP_CLI::error(__('No valid post types specified. Available post types: ' . implode(', ', $this->get_public_post_types()), 'wp-integrator-x'));
 		}
 
 		if ($batch_size <= 0) {
-			WP_CLI::error(__('Batch size must be a positive integer.', 'wpmudev-plugin-test'));
+			WP_CLI::error(__('Batch size must be a positive integer.', 'wp-integrator-x'));
 		}
 
 		// Display scan information
 		WP_CLI::line(sprintf(
-			__('Starting posts maintenance scan...', 'wpmudev-plugin-test')
+			__('Starting posts maintenance scan...', 'wp-integrator-x')
 		));
 		WP_CLI::line(sprintf(
-			__('Post types: %s', 'wpmudev-plugin-test'),
+			__('Post types: %s', 'wp-integrator-x'),
 			implode(', ', $post_types)
 		));
 		WP_CLI::line(sprintf(
-			__('Batch size: %d', 'wpmudev-plugin-test'),
+			__('Batch size: %d', 'wp-integrator-x'),
 			$batch_size
 		));
 
@@ -116,12 +116,12 @@ class Posts_Maintenance_Command extends Base
 			$total_posts = $this->get_posts_count($post_types);
 
 			if ($total_posts === 0) {
-				WP_CLI::success(__('No posts found to process.', 'wpmudev-plugin-test'));
+				WP_CLI::success(__('No posts found to process.', 'wp-integrator-x'));
 				return;
 			}
 
 			WP_CLI::line(sprintf(
-				__('Found %d posts to process.', 'wpmudev-plugin-test'),
+				__('Found %d posts to process.', 'wp-integrator-x'),
 				$total_posts
 			));
 
@@ -137,7 +137,7 @@ class Posts_Maintenance_Command extends Base
 
 			// Create progress bar
 			$progress = WP_CLI\Utils\make_progress_bar(
-				sprintf(__('Processing %d posts', 'wpmudev-plugin-test'), $total_posts),
+				sprintf(__('Processing %d posts', 'wp-integrator-x'), $total_posts),
 				$total_posts
 			);
 
@@ -179,7 +179,7 @@ class Posts_Maintenance_Command extends Base
 
 		} catch (Exception $e) {
 			WP_CLI::error(sprintf(
-				__('Scan failed: %s', 'wpmudev-plugin-test'),
+				__('Scan failed: %s', 'wp-integrator-x'),
 				$e->getMessage()
 			));
 		}
@@ -191,7 +191,7 @@ class Posts_Maintenance_Command extends Base
 	 * ## EXAMPLES
 	 *
 	 *     # Check current scan progress
-	 *     wp wpmudev posts-maintenance progress
+	 *     wp wp-integrator-x posts-maintenance progress
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -201,32 +201,32 @@ class Posts_Maintenance_Command extends Base
 		$progress = $this->maintenance_manager->get_scan_progress();
 
 		if (!$progress) {
-			WP_CLI::line(__('No scan currently in progress.', 'wpmudev-plugin-test'));
+			WP_CLI::line(__('No scan currently in progress.', 'wp-integrator-x'));
 			return;
 		}
 
 		WP_CLI::line(WP_CLI::colorize('%G=== Scan Progress ===%n'));
 		WP_CLI::line(sprintf(
-			__('Total posts: %d', 'wpmudev-plugin-test'),
+			__('Total posts: %d', 'wp-integrator-x'),
 			$progress['total_posts']
 		));
 		WP_CLI::line(sprintf(
-			__('Processed: %d', 'wpmudev-plugin-test'),
+			__('Processed: %d', 'wp-integrator-x'),
 			$progress['processed_posts']
 		));
 		WP_CLI::line(sprintf(
-			__('Progress: %.1f%%', 'wpmudev-plugin-test'),
+			__('Progress: %.1f%%', 'wp-integrator-x'),
 			$progress['percentage']
 		));
 		WP_CLI::line(sprintf(
-			__('Post types: %s', 'wpmudev-plugin-test'),
+			__('Post types: %s', 'wp-integrator-x'),
 			implode(', ', $progress['post_types'])
 		));
 
 		if ($progress['estimated_completion']) {
 			$eta = human_time_diff(time(), $progress['estimated_completion']);
 			WP_CLI::line(sprintf(
-				__('Estimated completion: %s', 'wpmudev-plugin-test'),
+				__('Estimated completion: %s', 'wp-integrator-x'),
 				$eta
 			));
 		}
@@ -239,7 +239,7 @@ class Posts_Maintenance_Command extends Base
 		}
 
 		if ($progress['is_complete']) {
-			WP_CLI::success(__('Scan completed!', 'wpmudev-plugin-test'));
+			WP_CLI::success(__('Scan completed!', 'wp-integrator-x'));
 		}
 	}
 
@@ -257,13 +257,13 @@ class Posts_Maintenance_Command extends Base
 	 * ## EXAMPLES
 	 *
 	 *     # Show statistics for all post types
-	 *     wp wpmudev posts-maintenance stats
+	 *     wp wp-integrator-x posts-maintenance stats
 	 *
 	 *     # Show statistics for specific post types
-	 *     wp wpmudev posts-maintenance stats --post-types=post,product
+	 *     wp wp-integrator-x posts-maintenance stats --post-types=post,product
 	 *
 	 *     # Output as JSON
-	 *     wp wpmudev posts-maintenance stats --format=json
+	 *     wp wp-integrator-x posts-maintenance stats --format=json
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -274,13 +274,13 @@ class Posts_Maintenance_Command extends Base
 		$format = isset($assoc_args['format']) ? $assoc_args['format'] : 'table';
 
 		if (empty($post_types)) {
-			WP_CLI::error(__('No valid post types specified.', 'wpmudev-plugin-test'));
+			WP_CLI::error(__('No valid post types specified.', 'wp-integrator-x'));
 		}
 
 		$statistics = $this->maintenance_manager->get_scan_statistics($post_types);
 
 		if (empty($statistics)) {
-			WP_CLI::line(__('No statistics available.', 'wpmudev-plugin-test'));
+			WP_CLI::line(__('No statistics available.', 'wp-integrator-x'));
 			return;
 		}
 
@@ -306,7 +306,7 @@ class Posts_Maintenance_Command extends Base
 	 * ## EXAMPLES
 	 *
 	 *     # Clear scan progress
-	 *     wp wpmudev posts-maintenance clear-progress
+	 *     wp wp-integrator-x posts-maintenance clear-progress
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Associative arguments.
@@ -314,7 +314,7 @@ class Posts_Maintenance_Command extends Base
 	public function clear_progress($args, $assoc_args)
 	{
 		$this->maintenance_manager->clear_scan_progress();
-		WP_CLI::success(__('Scan progress cleared.', 'wpmudev-plugin-test'));
+		WP_CLI::success(__('Scan progress cleared.', 'wp-integrator-x'));
 	}
 
 	/**
@@ -398,7 +398,7 @@ class Posts_Maintenance_Command extends Base
 		foreach ($post_types as $post_type) {
 			$count = $this->get_posts_count(array($post_type));
 			WP_CLI::line(sprintf(
-				__('%s: %d posts would be processed', 'wpmudev-plugin-test'),
+				__('%s: %d posts would be processed', 'wp-integrator-x'),
 				ucfirst($post_type),
 				$count
 			));
@@ -406,12 +406,12 @@ class Posts_Maintenance_Command extends Base
 
 		WP_CLI::line('');
 		WP_CLI::line(sprintf(
-			__('Total: %d posts would have their %s meta updated', 'wpmudev-plugin-test'),
+			__('Total: %d posts would have their %s meta updated', 'wp-integrator-x'),
 			$total_posts,
 			Posts_Maintenance_Manager::META_KEY
 		));
 
-		WP_CLI::success(__('Dry run completed. Use without --dry-run to execute.', 'wpmudev-plugin-test'));
+		WP_CLI::success(__('Dry run completed. Use without --dry-run to execute.', 'wp-integrator-x'));
 	}
 
 	/**
@@ -427,7 +427,7 @@ class Posts_Maintenance_Command extends Base
 		WP_CLI::line('');
 		WP_CLI::line(WP_CLI::colorize('%G=== SCAN COMPLETED ===%n'));
 		WP_CLI::line(sprintf(
-			__('Successfully processed: %d posts', 'wpmudev-plugin-test'),
+			__('Successfully processed: %d posts', 'wp-integrator-x'),
 			$processed
 		));
 
@@ -440,15 +440,15 @@ class Posts_Maintenance_Command extends Base
 
 		$success_rate = $total_posts > 0 ? ($processed / $total_posts) * 100 : 0;
 		WP_CLI::line(sprintf(
-			__('Success rate: %.1f%%', 'wpmudev-plugin-test'),
+			__('Success rate: %.1f%%', 'wp-integrator-x'),
 			$success_rate
 		));
 
 		if ($errors === 0) {
-			WP_CLI::success(__('All posts processed successfully!', 'wpmudev-plugin-test'));
+			WP_CLI::success(__('All posts processed successfully!', 'wp-integrator-x'));
 		} else {
 			WP_CLI::warning(sprintf(
-				__('Scan completed with %d errors. Check error logs for details.', 'wpmudev-plugin-test'),
+				__('Scan completed with %d errors. Check error logs for details.', 'wp-integrator-x'),
 				$errors
 			));
 		}

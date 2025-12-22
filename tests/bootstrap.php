@@ -2,7 +2,7 @@
 /**
  * PHPUnit bootstrap file.
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_Integrator_X
  */
 
 // Check if we have WordPress test suite available
@@ -30,7 +30,7 @@ if (file_exists("{$_tests_dir}/includes/functions.php")) {
 	 */
 	function _manually_load_plugin()
 	{
-		require dirname(dirname(__FILE__)) . '/wpmudev-plugin-test.php';
+		require dirname(dirname(__FILE__)) . '/wp-integrator-x.php';
 	}
 
 	tests_add_filter('muplugins_loaded', '_manually_load_plugin');
@@ -48,12 +48,12 @@ if (file_exists("{$_tests_dir}/includes/functions.php")) {
 	require_once __DIR__ . '/../../../../wp-load.php';
 
 	// Manually load our plugin
-	if (!class_exists('WPMUDEV_PluginTest')) {
-		require_once dirname(dirname(__FILE__)) . '/wpmudev-plugin-test.php';
+	if (!class_exists('WP_Integrator_X')) {
+		require_once dirname(dirname(__FILE__)) . '/wp-integrator-x.php';
 
 		// Initialize the plugin
-		if (class_exists('WPMUDEV_PluginTest')) {
-			WPMUDEV_PluginTest::get_instance()->load();
+		if (class_exists('WP_Integrator_X')) {
+			WP_Integrator_X::get_instance()->load();
 		}
 	}
 

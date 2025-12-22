@@ -2,7 +2,7 @@
 /**
  * Integration Tests for Complete Workflows
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,28 +13,28 @@ class IntegrationWorkflowsTest extends WP_UnitTestCase {
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
 	/**
 	 * Background Post Processor instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Post_Processor
+	 * @var \WP_Integrator_X\Services\Background_Post_Processor
 	 */
 	private $background_processor;
 
 	/**
 	 * Background Logger instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Logger
+	 * @var \WP_Integrator_X\Services\Background_Logger
 	 */
 	private $logger;
 
 	/**
 	 * CLI Command instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\App\CLI\Posts_Maintenance_Command
+	 * @var \WP_Integrator_X\App\CLI\Posts_Maintenance_Command
 	 */
 	private $cli_command;
 
@@ -51,10 +51,10 @@ class IntegrationWorkflowsTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
-		$this->background_processor = \WPMUDEV\PluginTest\Services\Background_Post_Processor::instance();
-		$this->logger = \WPMUDEV\PluginTest\Services\Background_Logger::instance();
-		$this->cli_command = \WPMUDEV\PluginTest\App\CLI\Posts_Maintenance_Command::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
+		$this->background_processor = \WP_Integrator_X\Services\Background_Post_Processor::instance();
+		$this->logger = \WP_Integrator_X\Services\Background_Logger::instance();
+		$this->cli_command = \WP_Integrator_X\App\CLI\Posts_Maintenance_Command::instance();
 
 		// Initialize all services
 		$this->logger->init();
@@ -65,7 +65,7 @@ class IntegrationWorkflowsTest extends WP_UnitTestCase {
 		// Clear any existing data
 		$this->maintenance_manager->clear_scan_progress();
 		$this->logger->clear_logs();
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
 	}
 
 	/**
@@ -80,7 +80,7 @@ class IntegrationWorkflowsTest extends WP_UnitTestCase {
 		// Clear data and scheduled events
 		$this->maintenance_manager->clear_scan_progress();
 		$this->logger->clear_logs();
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
 
 		parent::tearDown();
 	}
@@ -125,7 +125,7 @@ class IntegrationWorkflowsTest extends WP_UnitTestCase {
 
 		// Step 4: Verify all posts have meta
 		foreach (array_merge($post_ids, $page_ids) as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertNotEmpty($meta_value);
 			$this->assertIsNumeric($meta_value);
 		}
@@ -405,23 +405,23 @@ class IntegrationWorkflowsTest extends WP_UnitTestCase {
 
 		// Verify only published content was processed
 		foreach ($published_posts as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertNotEmpty($meta_value);
 		}
 
 		foreach ($published_pages as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertNotEmpty($meta_value);
 		}
 
 		// Draft content should not have been processed
 		foreach ($draft_posts as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertEmpty($meta_value);
 		}
 
 		foreach ($draft_pages as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertEmpty($meta_value);
 		}
 	}

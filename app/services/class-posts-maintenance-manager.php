@@ -2,21 +2,21 @@
 /**
  * Posts Maintenance Manager service.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Services
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\Services;
+namespace WP_Integrator_X\Services;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 
 class Posts_Maintenance_Manager extends Base {
 	/**
@@ -24,14 +24,14 @@ class Posts_Maintenance_Manager extends Base {
 	 *
 	 * @var string
 	 */
-	const META_KEY = 'wpmudev_test_last_scan';
+	const META_KEY = 'wp_integrator_x_last_scan';
 
 	/**
 	 * Transient key for scan progress.
 	 *
 	 * @var string
 	 */
-	const PROGRESS_TRANSIENT = 'wpmudev_scan_progress';
+	const PROGRESS_TRANSIENT = 'wp_integrator_x_scan_progress';
 
 	/**
 	 * Background Post Processor instance.
@@ -59,17 +59,17 @@ class Posts_Maintenance_Manager extends Base {
 	public function scan_posts( $post_types = array( 'post', 'page' ), $batch_size = 50 ) {
 		// Validate post types
 		$post_types = $this->validate_post_types( $post_types );
-		
+
 		if ( empty( $post_types ) ) {
-			throw new \Exception( __( 'No valid post types specified.', 'wpmudev-plugin-test' ) );
+			throw new \Exception( __( 'No valid post types specified.', 'wp-integrator-x' ) );
 		}
 
 		// Get total count of posts to process
 		$total_posts = $this->get_posts_count( $post_types );
-		
+
 		if ( $total_posts === 0 ) {
 			return array(
-				'message'      => __( 'No posts found to process.', 'wpmudev-plugin-test' ),
+				'message'      => __( 'No posts found to process.', 'wp-integrator-x' ),
 				'total_posts'  => 0,
 				'processed'    => 0,
 				'is_complete'  => true,
@@ -96,7 +96,7 @@ class Posts_Maintenance_Manager extends Base {
 		$this->background_processor->start_processing( $post_types, $batch_size );
 
 		return array(
-			'message'     => __( 'Scan started successfully.', 'wpmudev-plugin-test' ),
+			'message'     => __( 'Scan started successfully.', 'wp-integrator-x' ),
 			'total_posts' => $total_posts,
 			'batch_size'  => $batch_size,
 			'post_types'  => $post_types,
@@ -158,8 +158,8 @@ class Posts_Maintenance_Manager extends Base {
 	 * @return void
 	 */
 	public function schedule_daily_scan() {
-		if ( ! wp_next_scheduled( 'wpmudev_daily_posts_maintenance' ) ) {
-			wp_schedule_event( time(), 'daily', 'wpmudev_daily_posts_maintenance' );
+		if ( ! wp_next_scheduled( 'wp_integrator_x_daily_posts_maintenance' ) ) {
+			wp_schedule_event( time(), 'daily', 'wp_integrator_x_daily_posts_maintenance' );
 		}
 	}
 
@@ -173,7 +173,7 @@ class Posts_Maintenance_Manager extends Base {
 		try {
 			$current_time = current_time( 'timestamp' );
 			$result = update_post_meta( $post_id, self::META_KEY, $current_time );
-			
+
 			// update_post_meta returns meta_id on success, false on failure
 			return $result !== false;
 		} catch ( Exception $e ) {
@@ -257,13 +257,13 @@ class Posts_Maintenance_Manager extends Base {
 	 */
 	public function get_scan_statistics( $post_types = array( 'post', 'page' ) ) {
 		$post_types = $this->validate_post_types( $post_types );
-		
+
 		if ( empty( $post_types ) ) {
 			return array();
 		}
 
 		$stats = array();
-		
+
 		foreach ( $post_types as $post_type ) {
 			// Get total posts of this type
 			$total_query = new \WP_Query( array(
@@ -272,7 +272,7 @@ class Posts_Maintenance_Manager extends Base {
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
 			) );
-			
+
 			// Get posts with scan meta
 			$scanned_query = new \WP_Query( array(
 				'post_type'      => $post_type,

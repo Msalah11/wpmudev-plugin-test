@@ -2,7 +2,7 @@
 /**
  * Class BackgroundPostProcessorTest
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,21 +13,21 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 	/**
 	 * Background Post Processor instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Post_Processor
+	 * @var \WP_Integrator_X\Services\Background_Post_Processor
 	 */
 	private $background_processor;
 
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
 	/**
 	 * Background Logger instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Logger
+	 * @var \WP_Integrator_X\Services\Background_Logger
 	 */
 	private $logger;
 
@@ -44,9 +44,9 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 		
-		$this->background_processor = \WPMUDEV\PluginTest\Services\Background_Post_Processor::instance();
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
-		$this->logger = \WPMUDEV\PluginTest\Services\Background_Logger::instance();
+		$this->background_processor = \WP_Integrator_X\Services\Background_Post_Processor::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
+		$this->logger = \WP_Integrator_X\Services\Background_Logger::instance();
 		
 		// Initialize services
 		$this->logger->init();
@@ -72,7 +72,7 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 		$this->logger->clear_logs();
 		
 		// Clear any scheduled events
-		wp_clear_scheduled_hook( 'wpmudev_process_posts_batch' );
+		wp_clear_scheduled_hook( 'WP_INTEGRATOR_X_process_posts_batch' );
 		
 		parent::tearDown();
 	}
@@ -82,10 +82,10 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 	 */
 	public function test_background_processor_init() {
 		// Verify hooks are registered
-		$this->assertTrue( has_action( 'wpmudev_process_posts_batch' ) );
-		$this->assertTrue( has_action( 'wp_ajax_wpmudev_process_posts_batch' ) );
-		$this->assertTrue( has_action( 'wp_ajax_nopriv_wpmudev_process_posts_batch' ) );
-		$this->assertTrue( has_action( 'wpmudev_memory_cleanup' ) );
+		$this->assertTrue( has_action( 'WP_INTEGRATOR_X_process_posts_batch' ) );
+		$this->assertTrue( has_action( 'wp_ajax_WP_INTEGRATOR_X_process_posts_batch' ) );
+		$this->assertTrue( has_action( 'wp_ajax_nopriv_WP_INTEGRATOR_X_process_posts_batch' ) );
+		$this->assertTrue( has_action( 'WP_INTEGRATOR_X_memory_cleanup' ) );
 	}
 
 	/**
@@ -102,7 +102,7 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 		$this->background_processor->start_processing( array( 'post' ), 2 );
 		
 		// Verify event was scheduled
-		$scheduled = wp_next_scheduled( 'wpmudev_process_posts_batch' );
+		$scheduled = wp_next_scheduled( 'WP_INTEGRATOR_X_process_posts_batch' );
 		$this->assertNotFalse( $scheduled );
 	}
 
@@ -128,7 +128,7 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 		// Verify posts were processed (meta added)
 		$processed_posts = $this->maintenance_manager->get_posts_to_process( array( 'post' ), 0, 2 );
 		foreach ( $processed_posts as $post_id ) {
-			$meta_value = get_post_meta( $post_id, 'wpmudev_test_last_scan', true );
+			$meta_value = get_post_meta( $post_id, 'WP_INTEGRATOR_X_test_last_scan', true );
 			$this->assertNotEmpty( $meta_value );
 		}
 	}
@@ -350,7 +350,7 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 		$this->maintenance_manager->scan_posts( array( 'post' ), 2 );
 		
 		// Set up AJAX request data
-		$_POST['nonce'] = wp_create_nonce( 'wpmudev_background_processing' );
+		$_POST['nonce'] = wp_create_nonce( 'WP_INTEGRATOR_X_background_processing' );
 		$_POST['post_types'] = array( 'post' );
 		$_POST['batch_size'] = 2;
 		$_POST['offset'] = 0;
@@ -428,7 +428,7 @@ class BackgroundPostProcessorTest extends WP_UnitTestCase {
 		
 		// Verify meta was added to all posts
 		foreach ( array_merge( $post_ids, $page_ids ) as $post_id ) {
-			$meta_value = get_post_meta( $post_id, 'wpmudev_test_last_scan', true );
+			$meta_value = get_post_meta( $post_id, 'WP_INTEGRATOR_X_test_last_scan', true );
 			$this->assertNotEmpty( $meta_value );
 		}
 	}

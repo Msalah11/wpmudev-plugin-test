@@ -18,6 +18,6 @@ module.exports = {
     ],
     moduleFileExtensions: ['js', 'jsx', 'json'],
     transformIgnorePatterns: [
-        'node_modules/(?!(@wordpress|@wpmudev)/)',
+        'node_modules/(?!(@wordpress|@wp-integrator-x)/)',
     ],
 };

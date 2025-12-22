@@ -2,23 +2,23 @@
 /**
  * Google Drive API endpoints using Google Client Library.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Endpoints\V1
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\Endpoints\V1;
+namespace WP_Integrator_X\Endpoints\V1;
 
 // Abort if called directly.
 defined('WPINC') || die;
 
-use WPMUDEV\PluginTest\Base;
-use WPMUDEV\PluginTest\Services\Drive_Credentials;
-use WPMUDEV\PluginTest\Services\OAuth_Tokens;
+use WP_Integrator_X\Core\Base;
+use WP_Integrator_X\Services\Drive_Credentials;
+use WP_Integrator_X\Services\OAuth_Tokens;
 use WP_REST_Request;
 use WP_REST_Response;
 use WP_Error;
@@ -79,7 +79,7 @@ class Drive_API extends Base
 	 */
 	public function init()
 	{
-		$this->redirect_uri = home_url('/wp-json/wpmudev/v1/drive/callback');
+		$this->redirect_uri = home_url('/wp-json/wp-integrator-x/v1/drive/callback');
 		$this->credentials_service = Drive_Credentials::instance();
 		$this->tokens_service = OAuth_Tokens::instance();
 		$this->setup_google_client();
@@ -124,63 +124,63 @@ class Drive_API extends Base
 	public function register_routes()
 	{
 		// Save credentials endpoint
-		register_rest_route('wpmudev/v1/drive', '/save-credentials', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/save-credentials', array(
 			'methods' => 'POST',
 			'callback' => array($this, 'save_credentials'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// Authentication endpoint
-		register_rest_route('wpmudev/v1/drive', '/auth', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/auth', array(
 			'methods' => 'POST',
 			'callback' => array($this, 'start_auth'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// OAuth callback
-		register_rest_route('wpmudev/v1/drive', '/callback', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/callback', array(
 			'methods' => 'GET',
 			'callback' => array($this, 'handle_callback'),
 			'permission_callback' => '__return_true',
 		));
 
 		// List files
-		register_rest_route('wpmudev/v1/drive', '/files', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/files', array(
 			'methods' => 'GET',
 			'callback' => array($this, 'list_files'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// Upload file
-		register_rest_route('wpmudev/v1/drive', '/upload', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/upload', array(
 			'methods' => 'POST',
 			'callback' => array($this, 'upload_file'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// Download file
-		register_rest_route('wpmudev/v1/drive', '/download', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/download', array(
 			'methods' => 'GET',
 			'callback' => array($this, 'download_file'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// Create folder
-		register_rest_route('wpmudev/v1/drive', '/create-folder', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/create-folder', array(
 			'methods' => 'POST',
 			'callback' => array($this, 'create_folder'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// Check authentication status
-		register_rest_route('wpmudev/v1/drive', '/auth-status', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/auth-status', array(
 			'methods' => 'GET',
 			'callback' => array($this, 'get_auth_status'),
 			'permission_callback' => array($this, 'check_permissions'),
 		));
 
 		// Disconnect/logout
-		register_rest_route('wpmudev/v1/drive', '/disconnect', array(
+		register_rest_route('wp-integrator-x/v1/drive', '/disconnect', array(
 			'methods' => 'POST',
 			'callback' => array($this, 'disconnect'),
 			'permission_callback' => array($this, 'check_permissions'),
@@ -198,13 +198,13 @@ class Drive_API extends Base
 		// Check permissions
 		if (!current_user_can('manage_options')) {
 			$this->log_error('Insufficient permissions for save_credentials', array('user_id' => get_current_user_id()));
-			return new WP_Error('insufficient_permissions', __('You do not have permission to perform this action.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('insufficient_permissions', __('You do not have permission to perform this action.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
 			$this->log_error('Invalid nonce in save_credentials request', array('user_id' => get_current_user_id()));
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		// Get credentials from request
@@ -260,7 +260,7 @@ class Drive_API extends Base
 
 		return new WP_REST_Response(array(
 			'success' => true,
-			'message' => __('Credentials saved successfully.', 'wpmudev-plugin-test'),
+			'message' => __('Credentials saved successfully.', 'wp-integrator-x'),
 			'redirect_uri' => $this->redirect_uri,
 		), 200);
 	}
@@ -276,12 +276,12 @@ class Drive_API extends Base
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
 			$this->log_error('Invalid nonce in start_auth request', array('user_id' => get_current_user_id()));
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		if (!$this->client) {
 			$this->log_error('Google client not initialized in start_auth', array('user_id' => get_current_user_id()));
-			return new WP_Error('missing_credentials', __('Google OAuth credentials not configured.', 'wpmudev-plugin-test'), array('status' => 400));
+			return new WP_Error('missing_credentials', __('Google OAuth credentials not configured.', 'wp-integrator-x'), array('status' => 400));
 		}
 
 		try {
@@ -291,7 +291,7 @@ class Drive_API extends Base
 			$user_id = get_current_user_id();
 			$random_state = wp_generate_password(24, false);
 			$state = $user_id . '_' . $random_state;
-			set_transient('wpmudev_oauth_state_' . $state, $user_id, 600); // 10 minutes
+			set_transient('wp_integrator_x_oauth_state_' . $state, $user_id, 600); // 10 minutes
 
 			// Generate authorization URL with required scopes
 			$this->client->setState($state);
@@ -313,7 +313,7 @@ class Drive_API extends Base
 				'error_message' => $e->getMessage(),
 				'user_id' => get_current_user_id(),
 			));
-			return new WP_Error('auth_error', __('Failed to generate authorization URL.', 'wpmudev-plugin-test'), array('status' => 500));
+			return new WP_Error('auth_error', __('Failed to generate authorization URL.', 'wp-integrator-x'), array('status' => 500));
 		}
 	}
 
@@ -335,7 +335,7 @@ class Drive_API extends Base
 			wp_die(
 				sprintf(
 					/* translators: %1$s: error code, %2$s: error description */
-					__('OAuth Error: %1$s - %2$s', 'wpmudev-plugin-test'),
+					__('OAuth Error: %1$s - %2$s', 'wp-integrator-x'),
 					esc_html($error),
 					esc_html($error_description ?: 'Unknown error')
 				)
@@ -343,29 +343,29 @@ class Drive_API extends Base
 		}
 
 		if (empty($code)) {
-			wp_die(__('Authorization code not received.', 'wpmudev-plugin-test'));
+			wp_die(__('Authorization code not received.', 'wp-integrator-x'));
 		}
 
 		// Verify state parameter for CSRF protection
 		if (empty($state)) {
-			wp_die(__('Missing state parameter.', 'wpmudev-plugin-test'));
+			wp_die(__('Missing state parameter.', 'wp-integrator-x'));
 		}
 
 		// Extract user ID from state and verify
-		$stored_user_id = get_transient('wpmudev_oauth_state_' . $state);
+		$stored_user_id = get_transient('wp_integrator_x_oauth_state_' . $state);
 		if ($stored_user_id === false) {
-			wp_die(__('Invalid or expired state parameter.', 'wpmudev-plugin-test'));
+			wp_die(__('Invalid or expired state parameter.', 'wp-integrator-x'));
 		}
 
 		// Clean up the state
-		delete_transient('wpmudev_oauth_state_' . $state);
+		delete_transient('wp_integrator_x_oauth_state_' . $state);
 		// Set the user context for token storage
 		if (!is_user_logged_in() && $stored_user_id) {
 			wp_set_current_user($stored_user_id);
 		}
 
 		if (!$this->client) {
-			wp_die(__('Google Client not initialized.', 'wpmudev-plugin-test'));
+			wp_die(__('Google Client not initialized.', 'wp-integrator-x'));
 		}
 
 		try {
@@ -375,7 +375,7 @@ class Drive_API extends Base
 				wp_die(
 					sprintf(
 						/* translators: %s: error message */
-						__('Failed to get access token: %s', 'wpmudev-plugin-test'),
+						__('Failed to get access token: %s', 'wp-integrator-x'),
 						esc_html($token_data['error_description'] ?? $token_data['error'])
 					)
 				);
@@ -384,20 +384,20 @@ class Drive_API extends Base
 			// Store tokens using the tokens service
 			$store_result = $this->tokens_service->store($token_data);
 			if (!$store_result) {
-				wp_die(__('Failed to store access tokens.', 'wpmudev-plugin-test'));
+				wp_die(__('Failed to store access tokens.', 'wp-integrator-x'));
 			}
 
 			$this->log_info('Successfully stored OAuth tokens', array('user_id' => get_current_user_id()));
 
 			// Redirect back to admin page with success message
-			wp_redirect(admin_url('admin.php?page=wpmudev_plugintest_drive&auth=success'));
+			wp_redirect(admin_url('admin.php?page=wp_integrator_x_drive&auth=success'));
 			exit;
 
 		} catch (\Exception $e) {
 			wp_die(
 				sprintf(
 					/* translators: %s: error message */
-					__('Failed to complete OAuth flow: %s', 'wpmudev-plugin-test'),
+					__('Failed to complete OAuth flow: %s', 'wp-integrator-x'),
 					esc_html($e->getMessage())
 				)
 			);
@@ -417,12 +417,12 @@ class Drive_API extends Base
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
 			$this->log_error('Invalid nonce in list_files request', array('user_id' => get_current_user_id()));
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		if (!$this->ensure_valid_token()) {
 			$this->log_error('No valid access token for list_files', array('user_id' => get_current_user_id()));
-			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wpmudev-plugin-test'), array('status' => 401));
+			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wp-integrator-x'), array('status' => 401));
 		}
 
 		try {
@@ -436,7 +436,7 @@ class Drive_API extends Base
 			if (!empty($page_size)) {
 				$page_size = absint($page_size);
 				if ($page_size < 1 || $page_size > 100) {
-					return new WP_Error('invalid_page_size', __('Page size must be between 1 and 100.', 'wpmudev-plugin-test'), array('status' => 400));
+					return new WP_Error('invalid_page_size', __('Page size must be between 1 and 100.', 'wp-integrator-x'), array('status' => 400));
 				}
 			} else {
 				$page_size = 20; // Default page size
@@ -446,7 +446,7 @@ class Drive_API extends Base
 			if (!empty($page_token)) {
 				$page_token = sanitize_text_field($page_token);
 				if (!preg_match('/^[a-zA-Z0-9_\-=]+$/', $page_token)) {
-					return new WP_Error('invalid_page_token', __('Invalid page token format.', 'wpmudev-plugin-test'), array('status' => 400));
+					return new WP_Error('invalid_page_token', __('Invalid page token format.', 'wp-integrator-x'), array('status' => 400));
 				}
 			}
 
@@ -455,7 +455,7 @@ class Drive_API extends Base
 				$query = sanitize_text_field($query);
 				// Basic validation for Google Drive query syntax
 				if (strlen($query) > 500) {
-					return new WP_Error('invalid_query', __('Query too long. Maximum 500 characters allowed.', 'wpmudev-plugin-test'), array('status' => 400));
+					return new WP_Error('invalid_query', __('Query too long. Maximum 500 characters allowed.', 'wp-integrator-x'), array('status' => 400));
 				}
 			} else {
 				$query = 'trashed=false'; // Default query
@@ -465,7 +465,7 @@ class Drive_API extends Base
 			if (!empty($folder_id)) {
 				$folder_id = sanitize_text_field($folder_id);
 				if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $folder_id)) {
-					return new WP_Error('invalid_folder_id', __('Invalid folder ID format.', 'wpmudev-plugin-test'), array('status' => 400));
+					return new WP_Error('invalid_folder_id', __('Invalid folder ID format.', 'wp-integrator-x'), array('status' => 400));
 				}
 				// Add folder filter to query
 				$query .= " and '" . $folder_id . "' in parents";
@@ -544,20 +544,20 @@ class Drive_API extends Base
 
 			// Handle specific Google API errors
 			if ($error_code === 401) {
-				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wpmudev-plugin-test'), array('status' => 401));
+				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wp-integrator-x'), array('status' => 401));
 			} elseif ($error_code === 403) {
-				return new WP_Error('forbidden', __('Access denied to Google Drive. Please check your permissions.', 'wpmudev-plugin-test'), array('status' => 403));
+				return new WP_Error('forbidden', __('Access denied to Google Drive. Please check your permissions.', 'wp-integrator-x'), array('status' => 403));
 			} elseif ($error_code === 404) {
-				return new WP_Error('not_found', __('Requested folder not found in Google Drive.', 'wpmudev-plugin-test'), array('status' => 404));
+				return new WP_Error('not_found', __('Requested folder not found in Google Drive.', 'wp-integrator-x'), array('status' => 404));
 			} else {
-				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wpmudev-plugin-test'), $error_message), array('status' => 500));
+				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wp-integrator-x'), $error_message), array('status' => 500));
 			}
 		} catch (\Exception $e) {
 			$this->log_error('Unexpected error in list_files', array(
 				'error_message' => $e->getMessage(),
 				'user_id' => get_current_user_id(),
 			));
-			return new WP_Error('api_error', __('An unexpected error occurred while listing files.', 'wpmudev-plugin-test'), array('status' => 500));
+			return new WP_Error('api_error', __('An unexpected error occurred while listing files.', 'wp-integrator-x'), array('status' => 500));
 		}
 	}
 
@@ -572,19 +572,19 @@ class Drive_API extends Base
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
 			$this->log_error('Invalid nonce in upload_file request', array('user_id' => get_current_user_id()));
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		if (!$this->ensure_valid_token()) {
 			$this->log_error('No valid access token for upload_file', array('user_id' => get_current_user_id()));
-			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wpmudev-plugin-test'), array('status' => 401));
+			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wp-integrator-x'), array('status' => 401));
 		}
 
 		$files = $request->get_file_params();
 
 		if (empty($files['file'])) {
 			$this->log_error('No file provided in upload_file request', array('user_id' => get_current_user_id()));
-			return new WP_Error('no_file', __('No file provided.', 'wpmudev-plugin-test'), array('status' => 400));
+			return new WP_Error('no_file', __('No file provided.', 'wp-integrator-x'), array('status' => 400));
 		}
 
 		$file = $files['file'];
@@ -604,7 +604,7 @@ class Drive_API extends Base
 		if (!empty($parent_folder_id)) {
 			$parent_folder_id = sanitize_text_field($parent_folder_id);
 			if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $parent_folder_id)) {
-				return new WP_Error('invalid_parent_folder', __('Invalid parent folder ID format.', 'wpmudev-plugin-test'), array('status' => 400));
+				return new WP_Error('invalid_parent_folder', __('Invalid parent folder ID format.', 'wp-integrator-x'), array('status' => 400));
 			}
 		}
 
@@ -674,13 +674,13 @@ class Drive_API extends Base
 
 			// Handle specific Google API errors
 			if ($error_code === 401) {
-				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wpmudev-plugin-test'), array('status' => 401));
+				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wp-integrator-x'), array('status' => 401));
 			} elseif ($error_code === 403) {
-				return new WP_Error('forbidden', __('Access denied to Google Drive. Please check your permissions.', 'wpmudev-plugin-test'), array('status' => 403));
+				return new WP_Error('forbidden', __('Access denied to Google Drive. Please check your permissions.', 'wp-integrator-x'), array('status' => 403));
 			} elseif ($error_code === 404) {
-				return new WP_Error('parent_not_found', __('Parent folder not found in Google Drive.', 'wpmudev-plugin-test'), array('status' => 404));
+				return new WP_Error('parent_not_found', __('Parent folder not found in Google Drive.', 'wp-integrator-x'), array('status' => 404));
 			} else {
-				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wpmudev-plugin-test'), $error_message), array('status' => 500));
+				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wp-integrator-x'), $error_message), array('status' => 500));
 			}
 		} catch (\Exception $e) {
 			$this->log_error('Unexpected error in upload_file', array(
@@ -688,7 +688,7 @@ class Drive_API extends Base
 				'filename' => $file['name'],
 				'user_id' => get_current_user_id(),
 			));
-			return new WP_Error('upload_failed', __('An unexpected error occurred while uploading the file.', 'wpmudev-plugin-test'), array('status' => 500));
+			return new WP_Error('upload_failed', __('An unexpected error occurred while uploading the file.', 'wp-integrator-x'), array('status' => 500));
 		}
 	}
 
@@ -703,25 +703,25 @@ class Drive_API extends Base
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
 			$this->log_error('Invalid nonce in download_file request', array('user_id' => get_current_user_id()));
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		if (!$this->ensure_valid_token()) {
 			$this->log_error('No valid access token for download_file', array('user_id' => get_current_user_id()));
-			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wpmudev-plugin-test'), array('status' => 401));
+			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wp-integrator-x'), array('status' => 401));
 		}
 
 		$file_id = $request->get_param('file_id');
 
 		if (empty($file_id)) {
 			$this->log_error('Missing file_id in download_file request', array('user_id' => get_current_user_id()));
-			return new WP_Error('missing_file_id', __('File ID is required.', 'wpmudev-plugin-test'), array('status' => 400));
+			return new WP_Error('missing_file_id', __('File ID is required.', 'wp-integrator-x'), array('status' => 400));
 		}
 
 		// Validate and sanitize file_id
 		$file_id = sanitize_text_field($file_id);
 		if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $file_id)) {
-			return new WP_Error('invalid_file_id', __('Invalid file ID format.', 'wpmudev-plugin-test'), array('status' => 400));
+			return new WP_Error('invalid_file_id', __('Invalid file ID format.', 'wp-integrator-x'), array('status' => 400));
 		}
 
 		try {
@@ -761,7 +761,7 @@ class Drive_API extends Base
 			// Check file size limit for base64 encoding (max 50MB)
 			$content_size = strlen($content);
 			if ($content_size > 50 * 1024 * 1024) {
-				return new WP_Error('file_too_large', __('File too large to download via API. Please use direct download link.', 'wpmudev-plugin-test'), array('status' => 413));
+				return new WP_Error('file_too_large', __('File too large to download via API. Please use direct download link.', 'wp-integrator-x'), array('status' => 413));
 			}
 
 			$response_data = array(
@@ -797,13 +797,13 @@ class Drive_API extends Base
 
 			// Handle specific Google API errors
 			if ($error_code === 401) {
-				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wpmudev-plugin-test'), array('status' => 401));
+				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wp-integrator-x'), array('status' => 401));
 			} elseif ($error_code === 403) {
-				return new WP_Error('forbidden', __('Access denied to this file. Please check your permissions.', 'wpmudev-plugin-test'), array('status' => 403));
+				return new WP_Error('forbidden', __('Access denied to this file. Please check your permissions.', 'wp-integrator-x'), array('status' => 403));
 			} elseif ($error_code === 404) {
-				return new WP_Error('file_not_found', __('File not found in Google Drive.', 'wpmudev-plugin-test'), array('status' => 404));
+				return new WP_Error('file_not_found', __('File not found in Google Drive.', 'wp-integrator-x'), array('status' => 404));
 			} else {
-				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wpmudev-plugin-test'), $error_message), array('status' => 500));
+				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wp-integrator-x'), $error_message), array('status' => 500));
 			}
 		} catch (\Exception $e) {
 			$this->log_error('Unexpected error in download_file', array(
@@ -811,7 +811,7 @@ class Drive_API extends Base
 				'file_id' => $file_id,
 				'user_id' => get_current_user_id(),
 			));
-			return new WP_Error('download_failed', __('An unexpected error occurred while downloading the file.', 'wpmudev-plugin-test'), array('status' => 500));
+			return new WP_Error('download_failed', __('An unexpected error occurred while downloading the file.', 'wp-integrator-x'), array('status' => 500));
 		}
 	}
 
@@ -826,12 +826,12 @@ class Drive_API extends Base
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
 			$this->log_error('Invalid nonce in create_folder request', array('user_id' => get_current_user_id()));
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		if (!$this->ensure_valid_token()) {
 			$this->log_error('No valid access token for create_folder', array('user_id' => get_current_user_id()));
-			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wpmudev-plugin-test'), array('status' => 401));
+			return new WP_Error('no_access_token', __('Not authenticated with Google Drive.', 'wp-integrator-x'), array('status' => 401));
 		}
 
 		$name = $request->get_param('name');
@@ -852,7 +852,7 @@ class Drive_API extends Base
 		if (!empty($parent_folder_id)) {
 			$parent_folder_id = sanitize_text_field($parent_folder_id);
 			if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $parent_folder_id)) {
-				return new WP_Error('invalid_parent_folder', __('Invalid parent folder ID format.', 'wpmudev-plugin-test'), array('status' => 400));
+				return new WP_Error('invalid_parent_folder', __('Invalid parent folder ID format.', 'wp-integrator-x'), array('status' => 400));
 			}
 		}
 
@@ -915,13 +915,13 @@ class Drive_API extends Base
 
 			// Handle specific Google API errors
 			if ($error_code === 401) {
-				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wpmudev-plugin-test'), array('status' => 401));
+				return new WP_Error('unauthorized', __('Google Drive authorization expired. Please re-authenticate.', 'wp-integrator-x'), array('status' => 401));
 			} elseif ($error_code === 403) {
-				return new WP_Error('forbidden', __('Access denied to Google Drive. Please check your permissions.', 'wpmudev-plugin-test'), array('status' => 403));
+				return new WP_Error('forbidden', __('Access denied to Google Drive. Please check your permissions.', 'wp-integrator-x'), array('status' => 403));
 			} elseif ($error_code === 404) {
-				return new WP_Error('parent_not_found', __('Parent folder not found in Google Drive.', 'wpmudev-plugin-test'), array('status' => 404));
+				return new WP_Error('parent_not_found', __('Parent folder not found in Google Drive.', 'wp-integrator-x'), array('status' => 404));
 			} else {
-				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wpmudev-plugin-test'), $error_message), array('status' => 500));
+				return new WP_Error('google_api_error', sprintf(__('Google Drive API error: %s', 'wp-integrator-x'), $error_message), array('status' => 500));
 			}
 		} catch (\Exception $e) {
 			$this->log_error('Unexpected error in create_folder', array(
@@ -929,7 +929,7 @@ class Drive_API extends Base
 				'folder_name' => $sanitized_name,
 				'user_id' => get_current_user_id(),
 			));
-			return new WP_Error('create_failed', __('An unexpected error occurred while creating the folder.', 'wpmudev-plugin-test'), array('status' => 500));
+			return new WP_Error('create_failed', __('An unexpected error occurred while creating the folder.', 'wp-integrator-x'), array('status' => 500));
 		}
 	}
 
@@ -943,7 +943,7 @@ class Drive_API extends Base
 	{
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		$has_credentials = false;
@@ -1006,7 +1006,7 @@ class Drive_API extends Base
 	{
 		// Verify nonce for security
 		if (!$this->verify_nonce($request)) {
-			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wpmudev-plugin-test'), array('status' => 403));
+			return new WP_Error('invalid_nonce', __('Invalid security token.', 'wp-integrator-x'), array('status' => 403));
 		}
 
 		try {
@@ -1019,7 +1019,7 @@ class Drive_API extends Base
 
 			return new WP_REST_Response(array(
 				'success' => true,
-				'message' => __('Successfully disconnected from Google Drive.', 'wpmudev-plugin-test'),
+				'message' => __('Successfully disconnected from Google Drive.', 'wp-integrator-x'),
 			), 200);
 
 		} catch (\Exception $e) {
@@ -1027,7 +1027,7 @@ class Drive_API extends Base
 				'error_message' => $e->getMessage(),
 				'user_id' => get_current_user_id(),
 			));
-			return new WP_Error('disconnect_error', __('Failed to disconnect from Google Drive.', 'wpmudev-plugin-test'), array('status' => 500));
+			return new WP_Error('disconnect_error', __('Failed to disconnect from Google Drive.', 'wp-integrator-x'), array('status' => 500));
 		}
 	}
 
@@ -1053,19 +1053,19 @@ class Drive_API extends Base
 	public function validate_client_id($value, $request, $param)
 	{
 		if (empty($value)) {
-			return new WP_Error('invalid_client_id', __('Client ID is required.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_id', __('Client ID is required.', 'wp-integrator-x'));
 		}
 
 		if (!is_string($value)) {
-			return new WP_Error('invalid_client_id', __('Client ID must be a string.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_id', __('Client ID must be a string.', 'wp-integrator-x'));
 		}
 
 		if (strlen($value) < 10) {
-			return new WP_Error('invalid_client_id', __('Client ID appears to be too short.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_id', __('Client ID appears to be too short.', 'wp-integrator-x'));
 		}
 
 		if (!preg_match('/^[a-zA-Z0-9\-_.]+$/', $value)) {
-			return new WP_Error('invalid_client_id', __('Client ID contains invalid characters.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_id', __('Client ID contains invalid characters.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1082,19 +1082,19 @@ class Drive_API extends Base
 	public function validate_client_secret($value, $request, $param)
 	{
 		if (empty($value)) {
-			return new WP_Error('invalid_client_secret', __('Client Secret is required.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_secret', __('Client Secret is required.', 'wp-integrator-x'));
 		}
 
 		if (!is_string($value)) {
-			return new WP_Error('invalid_client_secret', __('Client Secret must be a string.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_secret', __('Client Secret must be a string.', 'wp-integrator-x'));
 		}
 
 		if (strlen($value) < 10) {
-			return new WP_Error('invalid_client_secret', __('Client Secret appears to be too short.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_secret', __('Client Secret appears to be too short.', 'wp-integrator-x'));
 		}
 
 		if (!preg_match('/^[a-zA-Z0-9\-_]+$/', $value)) {
-			return new WP_Error('invalid_client_secret', __('Client Secret contains invalid characters.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_client_secret', __('Client Secret contains invalid characters.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1218,7 +1218,7 @@ class Drive_API extends Base
 	private function log_error($message, $context = array())
 	{
 		if (function_exists('error_log')) {
-			$log_message = '[WPMU DEV Plugin Test - Drive API] ERROR: ' . $message;
+			$log_message = '[WP Integrator X - Drive API] ERROR: ' . $message;
 			if (!empty($context)) {
 				$log_message .= ' Context: ' . wp_json_encode($context);
 			}
@@ -1235,7 +1235,7 @@ class Drive_API extends Base
 	private function log_info($message, $context = array())
 	{
 		if (defined('WP_DEBUG') && WP_DEBUG && function_exists('error_log')) {
-			$log_message = '[WPMU DEV Plugin Test - Drive API] INFO: ' . $message;
+			$log_message = '[WP Integrator X - Drive API] INFO: ' . $message;
 			if (!empty($context)) {
 				$log_message .= ' Context: ' . wp_json_encode($context);
 			}
@@ -1252,23 +1252,23 @@ class Drive_API extends Base
 	private function validate_file_upload($file)
 	{
 		if (empty($file) || !is_array($file)) {
-			return new WP_Error('no_file', __('No file provided.', 'wpmudev-plugin-test'));
+			return new WP_Error('no_file', __('No file provided.', 'wp-integrator-x'));
 		}
 
 		if ($file['error'] !== UPLOAD_ERR_OK) {
 			$error_messages = array(
-				UPLOAD_ERR_INI_SIZE => __('File exceeds maximum upload size.', 'wpmudev-plugin-test'),
-				UPLOAD_ERR_FORM_SIZE => __('File exceeds form maximum size.', 'wpmudev-plugin-test'),
-				UPLOAD_ERR_PARTIAL => __('File was only partially uploaded.', 'wpmudev-plugin-test'),
-				UPLOAD_ERR_NO_FILE => __('No file was uploaded.', 'wpmudev-plugin-test'),
-				UPLOAD_ERR_NO_TMP_DIR => __('Missing temporary folder.', 'wpmudev-plugin-test'),
-				UPLOAD_ERR_CANT_WRITE => __('Failed to write file to disk.', 'wpmudev-plugin-test'),
-				UPLOAD_ERR_EXTENSION => __('File upload stopped by extension.', 'wpmudev-plugin-test'),
+				UPLOAD_ERR_INI_SIZE => __('File exceeds maximum upload size.', 'wp-integrator-x'),
+				UPLOAD_ERR_FORM_SIZE => __('File exceeds form maximum size.', 'wp-integrator-x'),
+				UPLOAD_ERR_PARTIAL => __('File was only partially uploaded.', 'wp-integrator-x'),
+				UPLOAD_ERR_NO_FILE => __('No file was uploaded.', 'wp-integrator-x'),
+				UPLOAD_ERR_NO_TMP_DIR => __('Missing temporary folder.', 'wp-integrator-x'),
+				UPLOAD_ERR_CANT_WRITE => __('Failed to write file to disk.', 'wp-integrator-x'),
+				UPLOAD_ERR_EXTENSION => __('File upload stopped by extension.', 'wp-integrator-x'),
 			);
 
 			$error_message = isset($error_messages[$file['error']])
 				? $error_messages[$file['error']]
-				: __('Unknown upload error.', 'wpmudev-plugin-test');
+				: __('Unknown upload error.', 'wp-integrator-x');
 
 			return new WP_Error('upload_error', $error_message);
 		}
@@ -1276,17 +1276,17 @@ class Drive_API extends Base
 		// Check file size (max 100MB)
 		$max_size = 100 * 1024 * 1024; // 100MB in bytes
 		if ($file['size'] > $max_size) {
-			return new WP_Error('file_too_large', __('File size exceeds 100MB limit.', 'wpmudev-plugin-test'));
+			return new WP_Error('file_too_large', __('File size exceeds 100MB limit.', 'wp-integrator-x'));
 		}
 
 		// Check if file exists and is readable
 		if (!file_exists($file['tmp_name']) || !is_readable($file['tmp_name'])) {
-			return new WP_Error('file_not_readable', __('Uploaded file is not readable.', 'wpmudev-plugin-test'));
+			return new WP_Error('file_not_readable', __('Uploaded file is not readable.', 'wp-integrator-x'));
 		}
 
 		// Validate file name
 		if (empty($file['name']) || strlen($file['name']) > 255) {
-			return new WP_Error('invalid_filename', __('Invalid or too long filename.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_filename', __('Invalid or too long filename.', 'wp-integrator-x'));
 		}
 
 		// Basic MIME type validation
@@ -1307,7 +1307,7 @@ class Drive_API extends Base
 		);
 
 		if (!empty($file['type']) && !in_array($file['type'], $allowed_types, true)) {
-			return new WP_Error('invalid_file_type', __('File type not allowed.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_file_type', __('File type not allowed.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1322,23 +1322,23 @@ class Drive_API extends Base
 	private function sanitize_folder_name($name)
 	{
 		if (empty($name)) {
-			return new WP_Error('missing_name', __('Folder name is required.', 'wpmudev-plugin-test'));
+			return new WP_Error('missing_name', __('Folder name is required.', 'wp-integrator-x'));
 		}
 
 		$name = sanitize_text_field($name);
 		$name = trim($name);
 
 		if (empty($name)) {
-			return new WP_Error('invalid_name', __('Folder name cannot be empty after sanitization.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_name', __('Folder name cannot be empty after sanitization.', 'wp-integrator-x'));
 		}
 
 		if (strlen($name) > 255) {
-			return new WP_Error('name_too_long', __('Folder name too long. Maximum 255 characters allowed.', 'wpmudev-plugin-test'));
+			return new WP_Error('name_too_long', __('Folder name too long. Maximum 255 characters allowed.', 'wp-integrator-x'));
 		}
 
 		// Check for invalid characters
 		if (preg_match('/[\/\\\\:*?"<>|]/', $name)) {
-			return new WP_Error('invalid_characters', __('Folder name contains invalid characters.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_characters', __('Folder name contains invalid characters.', 'wp-integrator-x'));
 		}
 
 		return $name;
@@ -1360,7 +1360,7 @@ class Drive_API extends Base
 
 		$value = absint($value);
 		if ($value < 1 || $value > 100) {
-			return new WP_Error('invalid_page_size', __('Page size must be between 1 and 100.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_page_size', __('Page size must be between 1 and 100.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1381,11 +1381,11 @@ class Drive_API extends Base
 		}
 
 		if (!is_string($value)) {
-			return new WP_Error('invalid_page_token', __('Page token must be a string.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_page_token', __('Page token must be a string.', 'wp-integrator-x'));
 		}
 
 		if (!preg_match('/^[a-zA-Z0-9_\-=]+$/', $value)) {
-			return new WP_Error('invalid_page_token', __('Invalid page token format.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_page_token', __('Invalid page token format.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1406,11 +1406,11 @@ class Drive_API extends Base
 		}
 
 		if (!is_string($value)) {
-			return new WP_Error('invalid_query', __('Query must be a string.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_query', __('Query must be a string.', 'wp-integrator-x'));
 		}
 
 		if (strlen($value) > 500) {
-			return new WP_Error('invalid_query', __('Query too long. Maximum 500 characters allowed.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_query', __('Query too long. Maximum 500 characters allowed.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1431,11 +1431,11 @@ class Drive_API extends Base
 		}
 
 		if (!is_string($value)) {
-			return new WP_Error('invalid_folder_id', __('Folder ID must be a string.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_folder_id', __('Folder ID must be a string.', 'wp-integrator-x'));
 		}
 
 		if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $value)) {
-			return new WP_Error('invalid_folder_id', __('Invalid folder ID format.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_folder_id', __('Invalid folder ID format.', 'wp-integrator-x'));
 		}
 
 		return true;
@@ -1452,15 +1452,15 @@ class Drive_API extends Base
 	public function validate_file_id($value, $request, $param)
 	{
 		if (empty($value)) {
-			return new WP_Error('missing_file_id', __('File ID is required.', 'wpmudev-plugin-test'));
+			return new WP_Error('missing_file_id', __('File ID is required.', 'wp-integrator-x'));
 		}
 
 		if (!is_string($value)) {
-			return new WP_Error('invalid_file_id', __('File ID must be a string.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_file_id', __('File ID must be a string.', 'wp-integrator-x'));
 		}
 
 		if (!preg_match('/^[a-zA-Z0-9_\-]+$/', $value)) {
-			return new WP_Error('invalid_file_id', __('Invalid file ID format.', 'wpmudev-plugin-test'));
+			return new WP_Error('invalid_file_id', __('Invalid file ID format.', 'wp-integrator-x'));
 		}
 
 		return true;

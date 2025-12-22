@@ -2,7 +2,7 @@
 /**
  * Different Post Types and Statuses Test Suite
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,7 +13,7 @@ class DifferentPostTypesStatusesTest extends WP_UnitTestCase {
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
@@ -37,7 +37,7 @@ class DifferentPostTypesStatusesTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
 		$this->maintenance_manager->init();
 		$this->maintenance_manager->clear_scan_progress();
 
@@ -151,7 +151,7 @@ class DifferentPostTypesStatusesTest extends WP_UnitTestCase {
 
 		// Process published post
 		$this->assertTrue($this->maintenance_manager->process_post($post_id));
-		$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertNotEmpty($meta_value);
 
 		// Change to draft

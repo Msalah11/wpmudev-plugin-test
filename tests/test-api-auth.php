@@ -2,11 +2,11 @@
 /**
  * Unit tests for Drive API authentication endpoints.
  *
- * @package WPMUDEV\PluginTest\Tests
+ * @package WP_Integrator_X\Core\Tests
  */
 
-use WPMUDEV\PluginTest\Endpoints\V1\Drive_API;
-use WPMUDEV\PluginTest\Services\Drive_Credentials;
+use WP_Integrator_X\Core\Endpoints\V1\Drive_API;
+use WP_Integrator_X\Services\Drive_Credentials;
 
 /**
  * Test Drive API authentication functionality.
@@ -66,7 +66,7 @@ class Test_API_Auth extends WP_Test_REST_TestCase {
 	 * Test that save-credentials endpoint exists and is properly registered.
 	 */
 	public function test_save_credentials_endpoint_exists() {
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/save-credentials' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/save-credentials' );
 		$response = rest_get_server()->dispatch( $request );
 		
 		// Should not be "not found" error - endpoint should exist
@@ -82,7 +82,7 @@ class Test_API_Auth extends WP_Test_REST_TestCase {
 	 * Test that auth endpoint exists and is properly registered.
 	 */
 	public function test_auth_endpoint_exists() {
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/auth' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/auth' );
 		$response = rest_get_server()->dispatch( $request );
 		
 		// Should not be "not found" error - endpoint should exist
@@ -99,9 +99,9 @@ class Test_API_Auth extends WP_Test_REST_TestCase {
 	 */
 	public function test_api_basic_functionality() {
 		// Test that the API class can be instantiated
-		$this->assertInstanceOf( 'WPMUDEV\PluginTest\Endpoints\V1\Drive_API', $this->api );
+		$this->assertInstanceOf( 'WP_Integrator_X\Core\Endpoints\V1\Drive_API', $this->api );
 		
 		// Test that credentials service is available
-		$this->assertInstanceOf( 'WPMUDEV\PluginTest\Services\Drive_Credentials', $this->credentials_service );
+		$this->assertInstanceOf( 'WP_Integrator_X\Services\Drive_Credentials', $this->credentials_service );
 	}
 }

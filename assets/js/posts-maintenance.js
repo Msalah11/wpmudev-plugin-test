@@ -35,34 +35,34 @@
 
         const formData = new FormData();
         const postTypes = [];
-        
+
         // Get selected post types
         $('input[name="post_types[]"]:checked').each(function() {
             postTypes.push($(this).val());
         });
 
         if (postTypes.length === 0) {
-            alert(wpmudevPostsMaintenance.strings.scanError + ' Please select at least one post type.');
+            alert(WPIntegratorXPostsMaintenance.strings.scanError + ' Please select at least one post type.');
             return;
         }
 
         const batchSize = parseInt($('#batch-size').val()) || 50;
 
-        formData.append('action', 'wpmudev_scan_posts');
-        formData.append('nonce', wpmudevPostsMaintenance.nonce);
+        formData.append('action', 'wp_integrator_x_scan_posts');
+        formData.append('nonce', WPIntegratorXPostsMaintenance.nonce);
         formData.append('batch_size', batchSize);
-        
+
         postTypes.forEach(function(postType) {
             formData.append('post_types[]', postType);
         });
 
         // Update UI
         setScanInProgress(true);
-        showScanStatus(wpmudevPostsMaintenance.strings.scanning);
+        showScanStatus(WPIntegratorXPostsMaintenance.strings.scanning);
 
         // Start the scan
         $.ajax({
-            url: wpmudevPostsMaintenance.ajaxUrl,
+            url: WPIntegratorXPostsMaintenance.ajaxUrl,
             type: 'POST',
             data: formData,
             processData: false,
@@ -93,16 +93,16 @@
 
     function checkScanProgress() {
         $.ajax({
-            url: wpmudevPostsMaintenance.ajaxUrl,
+            url: WPIntegratorXPostsMaintenance.ajaxUrl,
             type: 'POST',
             data: {
-                action: 'wpmudev_get_scan_progress',
-                nonce: wpmudevPostsMaintenance.nonce
+                action: 'wp_integrator_x_get_scan_progress',
+                nonce: WPIntegratorXPostsMaintenance.nonce
             },
             success: function(response) {
                 if (response.success && response.data) {
                     updateProgressDisplay(response.data);
-                    
+
                     if (response.data.is_complete) {
                         handleScanComplete(response.data);
                     } else {
@@ -137,7 +137,7 @@
 
         // Update status message
         if (!progress.is_complete) {
-            const statusMessage = wpmudevPostsMaintenance.strings.processingPosts
+            const statusMessage = WPIntegratorXPostsMaintenance.strings.processingPosts
                 .replace('%d', progress.processed_posts)
                 .replace('%d', progress.total_posts);
             showScanStatus(statusMessage);
@@ -172,19 +172,19 @@
                 </div>
             </div>
         `;
-        
-        $('.wpmudev-posts-maintenance-container').append(progressHtml);
+
+        $('.wp-integrator-x-posts-maintenance-container').append(progressHtml);
     }
 
     function displayErrors(errors) {
         const errorContainer = $('.scan-errors');
         const errorList = $('.error-list');
-        
+
         errorList.empty();
         errors.forEach(function(error) {
             errorList.append('<li>' + escapeHtml(error) + '</li>');
         });
-        
+
         if (errors.length > 0) {
             errorContainer.show();
         }
@@ -192,37 +192,37 @@
 
     function handleScanComplete(progress) {
         setScanInProgress(false);
-        
+
         if (progressInterval) {
             clearInterval(progressInterval);
             progressInterval = null;
         }
 
         const hasErrors = progress.errors && progress.errors.length > 0;
-        const message = hasErrors 
+        const message = hasErrors
             ? `Scan completed with ${progress.errors.length} errors. Processed ${progress.processed_posts} of ${progress.total_posts} posts.`
-            : wpmudevPostsMaintenance.strings.scanComplete + ` Processed ${progress.processed_posts} posts.`;
+            : WPIntegratorXPostsMaintenance.strings.scanComplete + ` Processed ${progress.processed_posts} posts.`;
 
         showScanStatus(message, hasErrors ? 'warning' : 'success');
     }
 
     function handleScanError(message) {
         setScanInProgress(false);
-        
+
         if (progressInterval) {
             clearInterval(progressInterval);
             progressInterval = null;
         }
 
-        showScanStatus(wpmudevPostsMaintenance.strings.scanError + ' ' + message, 'error');
+        showScanStatus(WPIntegratorXPostsMaintenance.strings.scanError + ' ' + message, 'error');
     }
 
     function setScanInProgress(inProgress) {
         scanInProgress = inProgress;
-        
+
         const button = $('#scan-posts-btn');
         const form = $('#posts-maintenance-form');
-        
+
         if (inProgress) {
             button.prop('disabled', true).text('Scanning...');
             form.find('input, select').prop('disabled', true);
@@ -235,7 +235,7 @@
     function showScanStatus(message, type = 'info') {
         // Remove existing notices
         $('.scan-notice').remove();
-        
+
         // Create notice element
         let noticeClass = 'notice scan-notice';
         switch (type) {
@@ -253,7 +253,7 @@
         }
 
         const notice = $('<div class="' + noticeClass + '"><p>' + escapeHtml(message) + '</p></div>');
-        
+
         // Insert after the page title
         $('.wrap h1').after(notice);
 

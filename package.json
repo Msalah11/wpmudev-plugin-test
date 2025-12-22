@@ -1,7 +1,7 @@
 {
-  "name": "wpmudev-plugin-test",
+  "name": "wp-integrator-x",
   "version": "1.0.0",
-  "description": "WPMU DEV Plugin Test",
+  "description": "WP Integrator X Plugin",
   "main": "index.js",
   "directories": {
     "test": "tests"
@@ -10,7 +10,7 @@
     "watch": "clear && webpack --watch --mode development",
     "compile": "clear && NODE_ENV=production webpack --progress --mode production",
     "compile-dev": "clear && webpack --progress --mode development",
-    "translate": "wp i18n make-pot ./ languages/wpmudev-plugin-test.pot --exclude=builds/,node_modules/,src,builds --ignore-domain --allow-root",
+    "translate": "wp i18n make-pot ./ languages/wp-integrator-x.pot --exclude=builds/,node_modules/,src,builds --ignore-domain --allow-root",
     "vendor-cleanup": "php scripts/cleanup-vendor.php",
     "build": "clear && npx grunt preBuildClean && composer run build-prod && npm run compile && npm run translate && npx grunt build && npx grunt finish",
     "build-dev": "clear && npx grunt preBuildClean && composer install && npm run compile-dev && npm run translate && npx grunt build && npx grunt finish",
@@ -18,7 +18,7 @@
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage"
   },
-  "author": "WPMU DEV",
+  "author": "WP Integrator X",
   "license": "GPL-3.0",
   "dependencies": {
     "@wordpress/api-fetch": "^6.43.0",

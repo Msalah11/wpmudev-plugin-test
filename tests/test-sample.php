@@ -2,7 +2,7 @@
 /**
  * Class SampleTest
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**

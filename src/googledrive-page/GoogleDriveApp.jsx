@@ -4,9 +4,9 @@ import { createInterpolateElement } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
 
 const GoogleDriveApp = () => {
-    const [isAuthenticated, setIsAuthenticated] = useState(window.wpmudevDriveTest.authStatus || false);
-    const [hasCredentials, setHasCredentials] = useState(window.wpmudevDriveTest.hasCredentials || false);
-    const [showCredentials, setShowCredentials] = useState(!window.wpmudevDriveTest.hasCredentials);
+    const [isAuthenticated, setIsAuthenticated] = useState(window.WPIntegratorXDriveTest.authStatus || false);
+    const [hasCredentials, setHasCredentials] = useState(window.WPIntegratorXDriveTest.hasCredentials || false);
+    const [showCredentials, setShowCredentials] = useState(!window.WPIntegratorXDriveTest.hasCredentials);
     const [isLoading, setIsLoading] = useState(false);
     const [files, setFiles] = useState([]);
     const [uploadFile, setUploadFile] = useState(null);
@@ -24,7 +24,7 @@ const GoogleDriveApp = () => {
         // Check for auth success parameter
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('auth') === 'success') {
-            showNotice(__('Successfully authenticated with Google Drive!', 'wpmudev-plugin-test'), 'success');
+            showNotice(__('Successfully authenticated with Google Drive!', 'wp-integrator-x'), 'success');
             // Remove the auth parameter from URL
             const newUrl = window.location.pathname + window.location.search.replace(/[?&]auth=success/, '');
             window.history.replaceState({}, document.title, newUrl);
@@ -47,7 +47,7 @@ const GoogleDriveApp = () => {
     const checkAuthStatus = async () => {
         try {
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/auth-status',
+                path: '/wp-integrator-x/v1/drive/auth-status',
                 method: 'GET',
             });
 
@@ -70,7 +70,7 @@ const GoogleDriveApp = () => {
 
     const handleSaveCredentials = async () => {
         if (!credentials.clientId.trim() || !credentials.clientSecret.trim()) {
-            showNotice(__('Please fill in both Client ID and Client Secret.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please fill in both Client ID and Client Secret.', 'wp-integrator-x'), 'error');
             return;
         }
 
@@ -78,7 +78,7 @@ const GoogleDriveApp = () => {
 
         try {
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/save-credentials',
+                path: '/wp-integrator-x/v1/drive/save-credentials',
                 method: 'POST',
                 data: {
                     client_id: credentials.clientId.trim(),
@@ -87,18 +87,18 @@ const GoogleDriveApp = () => {
             });
 
             if (response.success) {
-                showNotice(__('Credentials saved successfully!', 'wpmudev-plugin-test'), 'success');
+                showNotice(__('Credentials saved successfully!', 'wp-integrator-x'), 'success');
                 setHasCredentials(true);
                 setShowCredentials(false);
                 // Refresh auth status to get latest state
                 await checkAuthStatus();
             } else {
-                showNotice(response.message || __('Failed to save credentials.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to save credentials.', 'wp-integrator-x'), 'error');
             }
         } catch (error) {
             console.error('Error saving credentials:', error);
             showNotice(
-                error.message || __('An error occurred while saving credentials.', 'wpmudev-plugin-test'),
+                error.message || __('An error occurred while saving credentials.', 'wp-integrator-x'),
                 'error'
             );
         } finally {
@@ -108,7 +108,7 @@ const GoogleDriveApp = () => {
 
     const handleAuth = async () => {
         if (!hasCredentials) {
-            showNotice(__('Please save your credentials first.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please save your credentials first.', 'wp-integrator-x'), 'error');
             return;
         }
 
@@ -116,7 +116,7 @@ const GoogleDriveApp = () => {
 
         try {
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/auth',
+                path: '/wp-integrator-x/v1/drive/auth',
                 method: 'POST',
             });
 
@@ -124,13 +124,13 @@ const GoogleDriveApp = () => {
                 // Redirect to Google OAuth URL
                 window.location.href = response.auth_url;
             } else {
-                showNotice(response.message || __('Failed to start authentication.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to start authentication.', 'wp-integrator-x'), 'error');
                 setIsLoading(false);
             }
         } catch (error) {
             console.error('Error starting authentication:', error);
             showNotice(
-                error.message || __('An error occurred while starting authentication.', 'wpmudev-plugin-test'),
+                error.message || __('An error occurred while starting authentication.', 'wp-integrator-x'),
                 'error'
             );
             setIsLoading(false);
@@ -139,7 +139,7 @@ const GoogleDriveApp = () => {
 
     const loadFiles = async () => {
         if (!isAuthenticated) {
-            showNotice(__('Please authenticate with Google Drive first.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please authenticate with Google Drive first.', 'wp-integrator-x'), 'error');
             return;
         }
 
@@ -147,19 +147,19 @@ const GoogleDriveApp = () => {
 
         try {
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/files',
+                path: '/wp-integrator-x/v1/drive/files',
                 method: 'GET',
             });
 
             if (response.success) {
                 setFiles(response.files || []);
                 showNotice(
-                    __('Files loaded successfully!', 'wpmudev-plugin-test') +
-                    ` (${response.files?.length || 0} ${__('files found', 'wpmudev-plugin-test')})`,
+                    __('Files loaded successfully!', 'wp-integrator-x') +
+                    ` (${response.files?.length || 0} ${__('files found', 'wp-integrator-x')})`,
                     'success'
                 );
             } else {
-                showNotice(response.message || __('Failed to load files.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to load files.', 'wp-integrator-x'), 'error');
             }
         } catch (error) {
             console.error('Error loading files:', error);
@@ -167,10 +167,10 @@ const GoogleDriveApp = () => {
             // Handle authentication errors
             if (error.code === 'unauthorized' || error.code === 'no_access_token') {
                 setIsAuthenticated(false);
-                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wpmudev-plugin-test'), 'error');
+                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wp-integrator-x'), 'error');
             } else {
                 showNotice(
-                    error.message || __('An error occurred while loading files.', 'wpmudev-plugin-test'),
+                    error.message || __('An error occurred while loading files.', 'wp-integrator-x'),
                     'error'
                 );
             }
@@ -181,12 +181,12 @@ const GoogleDriveApp = () => {
 
     const handleUpload = async () => {
         if (!uploadFile) {
-            showNotice(__('Please select a file to upload.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please select a file to upload.', 'wp-integrator-x'), 'error');
             return;
         }
 
         if (!isAuthenticated) {
-            showNotice(__('Please authenticate with Google Drive first.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please authenticate with Google Drive first.', 'wp-integrator-x'), 'error');
             return;
         }
 
@@ -197,14 +197,14 @@ const GoogleDriveApp = () => {
             formData.append('file', uploadFile);
 
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/upload',
+                path: '/wp-integrator-x/v1/drive/upload',
                 method: 'POST',
                 body: formData,
             });
 
             if (response.success) {
                 showNotice(
-                    __('File uploaded successfully!', 'wpmudev-plugin-test') +
+                    __('File uploaded successfully!', 'wp-integrator-x') +
                     ` "${response.file?.name || uploadFile.name}"`,
                     'success'
                 );
@@ -217,7 +217,7 @@ const GoogleDriveApp = () => {
                 // Refresh files list
                 await loadFiles();
             } else {
-                showNotice(response.message || __('Failed to upload file.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to upload file.', 'wp-integrator-x'), 'error');
             }
         } catch (error) {
             console.error('Error uploading file:', error);
@@ -225,10 +225,10 @@ const GoogleDriveApp = () => {
             // Handle authentication errors
             if (error.code === 'unauthorized' || error.code === 'no_access_token') {
                 setIsAuthenticated(false);
-                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wpmudev-plugin-test'), 'error');
+                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wp-integrator-x'), 'error');
             } else {
                 showNotice(
-                    error.message || __('An error occurred while uploading the file.', 'wpmudev-plugin-test'),
+                    error.message || __('An error occurred while uploading the file.', 'wp-integrator-x'),
                     'error'
                 );
             }
@@ -239,12 +239,12 @@ const GoogleDriveApp = () => {
 
     const handleDownload = async (fileId, fileName) => {
         if (!fileId) {
-            showNotice(__('Invalid file ID.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Invalid file ID.', 'wp-integrator-x'), 'error');
             return;
         }
 
         if (!isAuthenticated) {
-            showNotice(__('Please authenticate with Google Drive first.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please authenticate with Google Drive first.', 'wp-integrator-x'), 'error');
             return;
         }
 
@@ -252,7 +252,7 @@ const GoogleDriveApp = () => {
 
         try {
             const response = await apiFetch({
-                path: `/wpmudev/v1/drive/download?file_id=${encodeURIComponent(fileId)}`,
+                path: `/wp-integrator-x/v1/drive/download?file_id=${encodeURIComponent(fileId)}`,
                 method: 'GET',
             });
 
@@ -277,12 +277,12 @@ const GoogleDriveApp = () => {
                 window.URL.revokeObjectURL(url);
 
                 showNotice(
-                    __('File downloaded successfully!', 'wpmudev-plugin-test') +
+                    __('File downloaded successfully!', 'wp-integrator-x') +
                     ` "${response.filename || fileName}"`,
                     'success'
                 );
             } else {
-                showNotice(response.message || __('Failed to download file.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to download file.', 'wp-integrator-x'), 'error');
             }
         } catch (error) {
             console.error('Error downloading file:', error);
@@ -290,12 +290,12 @@ const GoogleDriveApp = () => {
             // Handle authentication errors
             if (error.code === 'unauthorized' || error.code === 'no_access_token') {
                 setIsAuthenticated(false);
-                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wpmudev-plugin-test'), 'error');
+                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wp-integrator-x'), 'error');
             } else if (error.code === 'file_too_large') {
-                showNotice(__('File is too large to download via API. Please use the "View in Drive" link instead.', 'wpmudev-plugin-test'), 'error');
+                showNotice(__('File is too large to download via API. Please use the "View in Drive" link instead.', 'wp-integrator-x'), 'error');
             } else {
                 showNotice(
-                    error.message || __('An error occurred while downloading the file.', 'wpmudev-plugin-test'),
+                    error.message || __('An error occurred while downloading the file.', 'wp-integrator-x'),
                     'error'
                 );
             }
@@ -306,12 +306,12 @@ const GoogleDriveApp = () => {
 
     const handleCreateFolder = async () => {
         if (!folderName.trim()) {
-            showNotice(__('Please enter a folder name.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please enter a folder name.', 'wp-integrator-x'), 'error');
             return;
         }
 
         if (!isAuthenticated) {
-            showNotice(__('Please authenticate with Google Drive first.', 'wpmudev-plugin-test'), 'error');
+            showNotice(__('Please authenticate with Google Drive first.', 'wp-integrator-x'), 'error');
             return;
         }
 
@@ -319,7 +319,7 @@ const GoogleDriveApp = () => {
 
         try {
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/create-folder',
+                path: '/wp-integrator-x/v1/drive/create-folder',
                 method: 'POST',
                 data: {
                     name: folderName.trim(),
@@ -328,7 +328,7 @@ const GoogleDriveApp = () => {
 
             if (response.success) {
                 showNotice(
-                    __('Folder created successfully!', 'wpmudev-plugin-test') +
+                    __('Folder created successfully!', 'wp-integrator-x') +
                     ` "${response.folder?.name || folderName}"`,
                     'success'
                 );
@@ -336,7 +336,7 @@ const GoogleDriveApp = () => {
                 // Refresh files list
                 await loadFiles();
             } else {
-                showNotice(response.message || __('Failed to create folder.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to create folder.', 'wp-integrator-x'), 'error');
             }
         } catch (error) {
             console.error('Error creating folder:', error);
@@ -344,10 +344,10 @@ const GoogleDriveApp = () => {
             // Handle authentication errors
             if (error.code === 'unauthorized' || error.code === 'no_access_token') {
                 setIsAuthenticated(false);
-                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wpmudev-plugin-test'), 'error');
+                showNotice(__('Authentication expired. Please re-authenticate with Google Drive.', 'wp-integrator-x'), 'error');
             } else {
                 showNotice(
-                    error.message || __('An error occurred while creating the folder.', 'wpmudev-plugin-test'),
+                    error.message || __('An error occurred while creating the folder.', 'wp-integrator-x'),
                     'error'
                 );
             }
@@ -357,7 +357,7 @@ const GoogleDriveApp = () => {
     };
 
     const handleDisconnect = async () => {
-        if (!window.confirm(__('Are you sure you want to disconnect from Google Drive?', 'wpmudev-plugin-test'))) {
+        if (!window.confirm(__('Are you sure you want to disconnect from Google Drive?', 'wp-integrator-x'))) {
             return;
         }
 
@@ -365,23 +365,23 @@ const GoogleDriveApp = () => {
 
         try {
             const response = await apiFetch({
-                path: '/wpmudev/v1/drive/disconnect',
+                path: '/wp-integrator-x/v1/drive/disconnect',
                 method: 'POST',
             });
 
             if (response.success) {
-                showNotice(__('Successfully disconnected from Google Drive.', 'wpmudev-plugin-test'), 'success');
+                showNotice(__('Successfully disconnected from Google Drive.', 'wp-integrator-x'), 'success');
                 setIsAuthenticated(false);
                 setFiles([]);
                 // Refresh auth status
                 await checkAuthStatus();
             } else {
-                showNotice(response.message || __('Failed to disconnect from Google Drive.', 'wpmudev-plugin-test'), 'error');
+                showNotice(response.message || __('Failed to disconnect from Google Drive.', 'wp-integrator-x'), 'error');
             }
         } catch (error) {
             console.error('Error disconnecting:', error);
             showNotice(
-                error.message || __('An error occurred while disconnecting.', 'wpmudev-plugin-test'),
+                error.message || __('An error occurred while disconnecting.', 'wp-integrator-x'),
                 'error'
             );
         } finally {
@@ -393,9 +393,9 @@ const GoogleDriveApp = () => {
         <>
             <div className="sui-header">
                 <h1 className="sui-header-title">
-                    {__('Google Drive Test', 'wpmudev-plugin-test')}
+                    {__('Google Drive Test', 'wp-integrator-x')}
                 </h1>
-                <p className="sui-description">{__('Test Google Drive API integration for applicant assessment', 'wpmudev-plugin-test')}</p>
+                <p className="sui-description">{__('Test Google Drive API integration for applicant assessment', 'wp-integrator-x')}</p>
                 <div className="sui-actions-right">
                     <button
                         className="sui-button sui-button-ghost"
@@ -403,7 +403,7 @@ const GoogleDriveApp = () => {
                         disabled={isLoading}
                     >
                         <span className="sui-icon-refresh" aria-hidden="true"></span>
-                        {__('Refresh Status', 'wpmudev-plugin-test')}
+                        {__('Refresh Status', 'wp-integrator-x')}
                     </button>
                 </div>
             </div>
@@ -411,7 +411,7 @@ const GoogleDriveApp = () => {
             {/* Debug Info */}
             <div className="sui-box" style={{ marginBottom: '20px', backgroundColor: '#f8f9fa' }}>
                 <div className="sui-box-header">
-                    <h3 className="sui-box-title">{__('Debug Info', 'wpmudev-plugin-test')}</h3>
+                    <h3 className="sui-box-title">{__('Debug Info', 'wp-integrator-x')}</h3>
                 </div>
                 <div className="sui-box-body">
                     <p><strong>Has Credentials:</strong> {hasCredentials ? 'Yes' : 'No'}</p>
@@ -439,7 +439,7 @@ const GoogleDriveApp = () => {
                             onClick={() => setNotice({ message: '', type: '' })}
                         >
                             <span className="sui-icon-check" aria-hidden="true"></span>
-                            <span className="sui-screen-reader-text">{__('Close this notice', 'wpmudev-plugin-test')}</span>
+                            <span className="sui-screen-reader-text">{__('Close this notice', 'wp-integrator-x')}</span>
                         </button>
                     </div>
                 </div>
@@ -448,15 +448,15 @@ const GoogleDriveApp = () => {
             {showCredentials ? (
                 <div className="sui-box">
                     <div className="sui-box-header">
-                        <h2 className="sui-box-title">{__('Set Google Drive Credentials', 'wpmudev-plugin-test')}</h2>
+                        <h2 className="sui-box-title">{__('Set Google Drive Credentials', 'wp-integrator-x')}</h2>
                     </div>
                     <div className="sui-box-body">
                         <div className="sui-box-settings-row">
                             <div className="sui-box-settings-col-1">
-                                <span className="sui-settings-label">{__('Client ID', 'wpmudev-plugin-test')}</span>
+                                <span className="sui-settings-label">{__('Client ID', 'wp-integrator-x')}</span>
                                 <span className="sui-description">
                                     {createInterpolateElement(
-                                        __('You can get Client ID from <a>Google Cloud Console</a>. Make sure to enable Google Drive API.', 'wpmudev-plugin-test'),
+                                        __('You can get Client ID from <a>Google Cloud Console</a>. Make sure to enable Google Drive API.', 'wp-integrator-x'),
                                         {
                                             a: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" />,
                                         }
@@ -470,7 +470,7 @@ const GoogleDriveApp = () => {
                                         className="sui-form-control"
                                         value={credentials.clientId}
                                         onChange={(e) => setCredentials({ ...credentials, clientId: e.target.value })}
-                                        placeholder={__('Enter your Google Client ID', 'wpmudev-plugin-test')}
+                                        placeholder={__('Enter your Google Client ID', 'wp-integrator-x')}
                                     />
                                 </div>
                             </div>
@@ -478,10 +478,10 @@ const GoogleDriveApp = () => {
 
                         <div className="sui-box-settings-row">
                             <div className="sui-box-settings-col-1">
-                                <span className="sui-settings-label">{__('Client Secret', 'wpmudev-plugin-test')}</span>
+                                <span className="sui-settings-label">{__('Client Secret', 'wp-integrator-x')}</span>
                                 <span className="sui-description">
                                     {createInterpolateElement(
-                                        __('You can get Client Secret from <a>Google Cloud Console</a>.', 'wpmudev-plugin-test'),
+                                        __('You can get Client Secret from <a>Google Cloud Console</a>.', 'wp-integrator-x'),
                                         {
                                             a: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer" />,
                                         }
@@ -495,7 +495,7 @@ const GoogleDriveApp = () => {
                                         className="sui-form-control"
                                         value={credentials.clientSecret}
                                         onChange={(e) => setCredentials({ ...credentials, clientSecret: e.target.value })}
-                                        placeholder={__('Enter your Google Client Secret', 'wpmudev-plugin-test')}
+                                        placeholder={__('Enter your Google Client Secret', 'wp-integrator-x')}
                                     />
                                 </div>
                             </div>
@@ -503,12 +503,12 @@ const GoogleDriveApp = () => {
 
                         <div className="sui-box-settings-row">
                             <span>
-                                {__('Please use this URL', 'wpmudev-plugin-test')} <em>{window.wpmudevDriveTest.redirectUri}</em> {__('in your Google API\'s', 'wpmudev-plugin-test')} <strong>{__('Authorized redirect URIs', 'wpmudev-plugin-test')}</strong> {__('field.', 'wpmudev-plugin-test')}
+                                {__('Please use this URL', 'wp-integrator-x')} <em>{window.WPIntegratorXDriveTest.redirectUri}</em> {__('in your Google API\'s', 'wp-integrator-x')} <strong>{__('Authorized redirect URIs', 'wp-integrator-x')}</strong> {__('field.', 'wp-integrator-x')}
                             </span>
                         </div>
 
                         <div className="sui-box-settings-row">
-                            <p><strong>{__('Required scopes for Google Drive API:', 'wpmudev-plugin-test')}</strong></p>
+                            <p><strong>{__('Required scopes for Google Drive API:', 'wp-integrator-x')}</strong></p>
                             <ul>
                                 <li>https://www.googleapis.com/auth/drive.file</li>
                                 <li>https://www.googleapis.com/auth/drive.readonly</li>
@@ -523,7 +523,7 @@ const GoogleDriveApp = () => {
                                 disabled={isLoading}
                             >
                                 {isLoading && <span className="sui-icon-loader sui-loading" aria-hidden="true"></span>}
-                                {__('Save Credentials', 'wpmudev-plugin-test')}
+                                {__('Save Credentials', 'wp-integrator-x')}
                             </button>
                         </div>
                     </div>
@@ -531,16 +531,16 @@ const GoogleDriveApp = () => {
             ) : !isAuthenticated ? (
                 <div className="sui-box">
                     <div className="sui-box-header">
-                        <h2 className="sui-box-title">{__('Authenticate with Google Drive', 'wpmudev-plugin-test')}</h2>
+                        <h2 className="sui-box-title">{__('Authenticate with Google Drive', 'wp-integrator-x')}</h2>
                     </div>
                     <div className="sui-box-body">
                         <div className="sui-box-settings-row">
-                            <p>{__('Please authenticate with Google Drive to proceed with the test.', 'wpmudev-plugin-test')}</p>
-                            <p><strong>{__('This test will require the following permissions:', 'wpmudev-plugin-test')}</strong></p>
+                            <p>{__('Please authenticate with Google Drive to proceed with the test.', 'wp-integrator-x')}</p>
+                            <p><strong>{__('This test will require the following permissions:', 'wp-integrator-x')}</strong></p>
                             <ul>
-                                <li>{__('View and manage Google Drive files', 'wpmudev-plugin-test')}</li>
-                                <li>{__('Upload new files to Drive', 'wpmudev-plugin-test')}</li>
-                                <li>{__('Create folders in Drive', 'wpmudev-plugin-test')}</li>
+                                <li>{__('View and manage Google Drive files', 'wp-integrator-x')}</li>
+                                <li>{__('Upload new files to Drive', 'wp-integrator-x')}</li>
+                                <li>{__('Create folders in Drive', 'wp-integrator-x')}</li>
                             </ul>
                         </div>
                     </div>
@@ -550,7 +550,7 @@ const GoogleDriveApp = () => {
                                 className="sui-button sui-button-ghost"
                                 onClick={() => setShowCredentials(true)}
                             >
-                                {__('Change Credentials', 'wpmudev-plugin-test')}
+                                {__('Change Credentials', 'wp-integrator-x')}
                             </button>
                         </div>
                         <div className="sui-actions-right">
@@ -560,7 +560,7 @@ const GoogleDriveApp = () => {
                                 disabled={isLoading}
                             >
                                 {isLoading && <span className="sui-icon-loader sui-loading" aria-hidden="true"></span>}
-                                {__('Authenticate with Google Drive', 'wpmudev-plugin-test')}
+                                {__('Authenticate with Google Drive', 'wp-integrator-x')}
                             </button>
                         </div>
                     </div>
@@ -570,13 +570,13 @@ const GoogleDriveApp = () => {
                     {/* File Upload Section */}
                     <div className="sui-box">
                         <div className="sui-box-header">
-                            <h2 className="sui-box-title">{__('Upload File to Drive', 'wpmudev-plugin-test')}</h2>
+                            <h2 className="sui-box-title">{__('Upload File to Drive', 'wp-integrator-x')}</h2>
                         </div>
                         <div className="sui-box-body">
                             <div className="sui-box-settings-row">
                                 <div className="sui-box-settings-col-1">
-                                    <span className="sui-settings-label">{__('Select File', 'wpmudev-plugin-test')}</span>
-                                    <span className="sui-description">{__('Choose a file to upload to your Google Drive.', 'wpmudev-plugin-test')}</span>
+                                    <span className="sui-settings-label">{__('Select File', 'wp-integrator-x')}</span>
+                                    <span className="sui-description">{__('Choose a file to upload to your Google Drive.', 'wp-integrator-x')}</span>
                                 </div>
                                 <div className="sui-box-settings-col-2">
                                     <div className="sui-upload">
@@ -588,7 +588,7 @@ const GoogleDriveApp = () => {
                                         />
                                         <label htmlFor="drive-file-input" className="sui-upload-label">
                                             <span className="sui-icon-upload-cloud" aria-hidden="true"></span>
-                                            {__('Choose File', 'wpmudev-plugin-test')}
+                                            {__('Choose File', 'wp-integrator-x')}
                                         </label>
                                         {uploadFile && (
                                             <div className="sui-upload-file">
@@ -609,7 +609,7 @@ const GoogleDriveApp = () => {
                                 >
                                     {isLoading && <span className="sui-icon-loader sui-loading" aria-hidden="true"></span>}
                                     <span className="sui-icon-upload-cloud" aria-hidden="true"></span>
-                                    {__('Upload to Drive', 'wpmudev-plugin-test')}
+                                    {__('Upload to Drive', 'wp-integrator-x')}
                                 </button>
                             </div>
                         </div>
@@ -618,13 +618,13 @@ const GoogleDriveApp = () => {
                     {/* Create Folder Section */}
                     <div className="sui-box">
                         <div className="sui-box-header">
-                            <h2 className="sui-box-title">{__('Create New Folder', 'wpmudev-plugin-test')}</h2>
+                            <h2 className="sui-box-title">{__('Create New Folder', 'wp-integrator-x')}</h2>
                         </div>
                         <div className="sui-box-body">
                             <div className="sui-box-settings-row">
                                 <div className="sui-box-settings-col-1">
-                                    <span className="sui-settings-label">{__('Folder Name', 'wpmudev-plugin-test')}</span>
-                                    <span className="sui-description">{__('Enter a name for the new folder to create in Google Drive.', 'wpmudev-plugin-test')}</span>
+                                    <span className="sui-settings-label">{__('Folder Name', 'wp-integrator-x')}</span>
+                                    <span className="sui-description">{__('Enter a name for the new folder to create in Google Drive.', 'wp-integrator-x')}</span>
                                 </div>
                                 <div className="sui-box-settings-col-2">
                                     <div className="sui-form-field">
@@ -633,7 +633,7 @@ const GoogleDriveApp = () => {
                                             className="sui-form-control"
                                             value={folderName}
                                             onChange={(e) => setFolderName(e.target.value)}
-                                            placeholder={__('Enter folder name', 'wpmudev-plugin-test')}
+                                            placeholder={__('Enter folder name', 'wp-integrator-x')}
                                         />
                                     </div>
                                 </div>
@@ -648,7 +648,7 @@ const GoogleDriveApp = () => {
                                 >
                                     {isLoading && <span className="sui-icon-loader sui-loading" aria-hidden="true"></span>}
                                     <span className="sui-icon-folder" aria-hidden="true"></span>
-                                    {__('Create Folder', 'wpmudev-plugin-test')}
+                                    {__('Create Folder', 'wp-integrator-x')}
                                 </button>
                             </div>
                         </div>
@@ -657,7 +657,7 @@ const GoogleDriveApp = () => {
                     {/* Files List Section */}
                     <div className="sui-box">
                         <div className="sui-box-header">
-                            <h2 className="sui-box-title">{__('Your Drive Files', 'wpmudev-plugin-test')}</h2>
+                            <h2 className="sui-box-title">{__('Your Drive Files', 'wp-integrator-x')}</h2>
                             <div className="sui-actions-right">
                                 <button
                                     className="sui-button sui-button-red"
@@ -665,7 +665,7 @@ const GoogleDriveApp = () => {
                                     disabled={isLoading}
                                 >
                                     <span className="sui-icon-power-on-off" aria-hidden="true"></span>
-                                    {__('Disconnect', 'wpmudev-plugin-test')}
+                                    {__('Disconnect', 'wp-integrator-x')}
                                 </button>
                                 <button
                                     className={`sui-button sui-button-ghost ${isLoading ? 'sui-button-onload' : ''}`}
@@ -674,7 +674,7 @@ const GoogleDriveApp = () => {
                                 >
                                     {isLoading && <span className="sui-icon-loader sui-loading" aria-hidden="true"></span>}
                                     <span className="sui-icon-refresh" aria-hidden="true"></span>
-                                    {__('Refresh Files', 'wpmudev-plugin-test')}
+                                    {__('Refresh Files', 'wp-integrator-x')}
                                 </button>
                             </div>
                         </div>
@@ -683,7 +683,7 @@ const GoogleDriveApp = () => {
                                 <div className="sui-box-settings-row">
                                     <div className="sui-loading-text">
                                         <span className="sui-icon-loader sui-loading" aria-hidden="true"></span>
-                                        <p>{__('Loading files...', 'wpmudev-plugin-test')}</p>
+                                        <p>{__('Loading files...', 'wp-integrator-x')}</p>
                                     </div>
                                 </div>
                             ) : files.length > 0 ? (
@@ -691,9 +691,9 @@ const GoogleDriveApp = () => {
                                     <table className="sui-table">
                                         <thead>
                                             <tr>
-                                                <th>{__('File Name', 'wpmudev-plugin-test')}</th>
-                                                <th>{__('Modified', 'wpmudev-plugin-test')}</th>
-                                                <th>{__('Actions', 'wpmudev-plugin-test')}</th>
+                                                <th>{__('File Name', 'wp-integrator-x')}</th>
+                                                <th>{__('Modified', 'wp-integrator-x')}</th>
+                                                <th>{__('Actions', 'wp-integrator-x')}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -704,7 +704,7 @@ const GoogleDriveApp = () => {
                                                         {file.name}
                                                     </td>
                                                     <td>
-                                                        {file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString() : __('Unknown date', 'wpmudev-plugin-test')}
+                                                        {file.modifiedTime ? new Date(file.modifiedTime).toLocaleDateString() : __('Unknown date', 'wp-integrator-x')}
                                                     </td>
                                                     <td>
                                                         <div className="sui-dropdown">
@@ -716,14 +716,14 @@ const GoogleDriveApp = () => {
                                                                     <li>
                                                                         <a href={file.webViewLink} target="_blank" rel="noopener noreferrer">
                                                                             <span className="sui-icon-eye" aria-hidden="true"></span>
-                                                                            {__('View in Drive', 'wpmudev-plugin-test')}
+                                                                            {__('View in Drive', 'wp-integrator-x')}
                                                                         </a>
                                                                     </li>
                                                                 )}
                                                                 <li>
                                                                     <button onClick={() => handleDownload(file.id, file.name)} disabled={isLoading}>
                                                                         <span className="sui-icon-download" aria-hidden="true"></span>
-                                                                        {__('Download', 'wpmudev-plugin-test')}
+                                                                        {__('Download', 'wp-integrator-x')}
                                                                     </button>
                                                                 </li>
                                                             </ul>
@@ -738,7 +738,7 @@ const GoogleDriveApp = () => {
                                 <div className="sui-box-settings-row">
                                     <div className="sui-message">
                                         <span className="sui-icon-info" aria-hidden="true"></span>
-                                        <p>{__('No files found in your Drive. Upload a file or create a folder to get started.', 'wpmudev-plugin-test')}</p>
+                                        <p>{__('No files found in your Drive. Upload a file or create a folder to get started.', 'wp-integrator-x')}</p>
                                     </div>
                                 </div>
                             )}

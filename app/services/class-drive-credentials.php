@@ -2,21 +2,21 @@
 /**
  * Google Drive Credentials Storage and Encryption Service.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Services
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\Services;
+namespace WP_Integrator_X\Services;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 
 /**
  * Class Drive_Credentials
@@ -30,7 +30,7 @@ class Drive_Credentials extends Base {
 	 *
 	 * @var string
 	 */
-	private $option_name = 'wpmudev_plugin_tests_auth';
+	private $option_name = 'wp_integrator_x_auth';
 
 	/**
 	 * Encryption method.
@@ -106,7 +106,7 @@ class Drive_Credentials extends Base {
 		$encrypted = substr( $data, $iv_length );
 
 		$decrypted = openssl_decrypt( $encrypted, $this->encryption_method, $key, 0, $iv );
-		
+
 		return $decrypted;
 	}
 
@@ -122,7 +122,7 @@ class Drive_Credentials extends Base {
 
 		// Check if credentials array is provided
 		if ( ! is_array( $credentials ) ) {
-			$errors[] = __( 'Credentials must be provided as an array.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Credentials must be provided as an array.', 'wp-integrator-x' );
 			return [
 				'valid' => false,
 				'errors' => $errors,
@@ -131,31 +131,31 @@ class Drive_Credentials extends Base {
 
 		// Validate client_id
 		if ( empty( $credentials['client_id'] ) ) {
-			$errors[] = __( 'Client ID is required.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client ID is required.', 'wp-integrator-x' );
 			$valid = false;
 		} elseif ( ! is_string( $credentials['client_id'] ) ) {
-			$errors[] = __( 'Client ID must be a string.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client ID must be a string.', 'wp-integrator-x' );
 			$valid = false;
 		} elseif ( strlen( $credentials['client_id'] ) < 10 ) {
-			$errors[] = __( 'Client ID appears to be too short.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client ID appears to be too short.', 'wp-integrator-x' );
 			$valid = false;
 		} elseif ( ! preg_match( '/^[a-zA-Z0-9\-_.]+$/', $credentials['client_id'] ) ) {
-			$errors[] = __( 'Client ID contains invalid characters.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client ID contains invalid characters.', 'wp-integrator-x' );
 			$valid = false;
 		}
 
 		// Validate client_secret
 		if ( empty( $credentials['client_secret'] ) ) {
-			$errors[] = __( 'Client Secret is required.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client Secret is required.', 'wp-integrator-x' );
 			$valid = false;
 		} elseif ( ! is_string( $credentials['client_secret'] ) ) {
-			$errors[] = __( 'Client Secret must be a string.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client Secret must be a string.', 'wp-integrator-x' );
 			$valid = false;
 		} elseif ( strlen( $credentials['client_secret'] ) < 10 ) {
-			$errors[] = __( 'Client Secret appears to be too short.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client Secret appears to be too short.', 'wp-integrator-x' );
 			$valid = false;
 		} elseif ( ! preg_match( '/^[a-zA-Z0-9\-_]+$/', $credentials['client_secret'] ) ) {
-			$errors[] = __( 'Client Secret contains invalid characters.', 'wpmudev-plugin-test' );
+			$errors[] = __( 'Client Secret contains invalid characters.', 'wp-integrator-x' );
 			$valid = false;
 		}
 
@@ -204,13 +204,13 @@ class Drive_Credentials extends Base {
 		// Encrypt credentials
 		$encrypted_data = $this->encrypt( wp_json_encode( $sanitized ) );
 		if ( false === $encrypted_data ) {
-			return new \WP_Error( 'encryption_failed', __( 'Failed to encrypt credentials.', 'wpmudev-plugin-test' ) );
+			return new \WP_Error( 'encryption_failed', __( 'Failed to encrypt credentials.', 'wp-integrator-x' ) );
 		}
 
 		// Store encrypted credentials
 		$stored = update_option( $this->option_name, $encrypted_data );
 		if ( ! $stored ) {
-			return new \WP_Error( 'storage_failed', __( 'Failed to store credentials.', 'wpmudev-plugin-test' ) );
+			return new \WP_Error( 'storage_failed', __( 'Failed to store credentials.', 'wp-integrator-x' ) );
 		}
 
 		return true;

@@ -2,7 +2,7 @@
 /**
  * Independent and Repeatable Tests Suite
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,21 +13,21 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
 	/**
 	 * Background Post Processor instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Post_Processor
+	 * @var \WP_Integrator_X\Services\Background_Post_Processor
 	 */
 	private $background_processor;
 
 	/**
 	 * Background Logger instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Background_Logger
+	 * @var \WP_Integrator_X\Services\Background_Logger
 	 */
 	private $logger;
 
@@ -44,9 +44,9 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
-		$this->background_processor = \WPMUDEV\PluginTest\Services\Background_Post_Processor::instance();
-		$this->logger = \WPMUDEV\PluginTest\Services\Background_Logger::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
+		$this->background_processor = \WP_Integrator_X\Services\Background_Post_Processor::instance();
+		$this->logger = \WP_Integrator_X\Services\Background_Logger::instance();
 
 		// Initialize services
 		$this->logger->init();
@@ -109,7 +109,7 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 			$result = $this->maintenance_manager->process_post($post_id);
 			$this->assertTrue($result);
 
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$timestamps[] = $meta_value;
 
 			// Small delay to ensure different timestamps
@@ -297,7 +297,7 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 			'post_type' => 'post',
 			'meta_query' => [
 				[
-					'key' => 'wpmudev_test_last_scan',
+					'key' => 'WP_INTEGRATOR_X_test_last_scan',
 					'compare' => 'EXISTS'
 				]
 			],
@@ -313,7 +313,7 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 			'post_type' => 'post',
 			'meta_query' => [
 				[
-					'key' => 'wpmudev_test_last_scan',
+					'key' => 'WP_INTEGRATOR_X_test_last_scan',
 					'compare' => 'EXISTS'
 				]
 			],
@@ -329,19 +329,19 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 	 */
 	public function test_hook_isolation() {
 		// Check initial hook state
-		$initial_hooks = has_action('wpmudev_process_posts_batch');
+		$initial_hooks = has_action('WP_INTEGRATOR_X_process_posts_batch');
 
 		// Initialize background processor (adds hooks)
 		$this->background_processor->init();
 
 		// Check hooks were added
-		$this->assertTrue(has_action('wpmudev_process_posts_batch'));
+		$this->assertTrue(has_action('WP_INTEGRATOR_X_process_posts_batch'));
 
 		// Simulate cleanup (in real tearDown)
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
 
 		// Hooks should still exist (they're not removed, just scheduled events)
-		$this->assertTrue(has_action('wpmudev_process_posts_batch'));
+		$this->assertTrue(has_action('WP_INTEGRATOR_X_process_posts_batch'));
 	}
 
 	/**
@@ -349,18 +349,18 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 	 */
 	public function test_transient_isolation() {
 		// Set a transient
-		set_transient('wpmudev_test_transient', 'test_value_1', 3600);
-		$value_1 = get_transient('wpmudev_test_transient');
+		set_transient('WP_INTEGRATOR_X_test_transient', 'test_value_1', 3600);
+		$value_1 = get_transient('WP_INTEGRATOR_X_test_transient');
 		$this->assertEquals('test_value_1', $value_1);
 
 		// Update transient
-		set_transient('wpmudev_test_transient', 'test_value_2', 3600);
-		$value_2 = get_transient('wpmudev_test_transient');
+		set_transient('WP_INTEGRATOR_X_test_transient', 'test_value_2', 3600);
+		$value_2 = get_transient('WP_INTEGRATOR_X_test_transient');
 		$this->assertEquals('test_value_2', $value_2);
 
 		// Delete transient
-		delete_transient('wpmudev_test_transient');
-		$value_3 = get_transient('wpmudev_test_transient');
+		delete_transient('WP_INTEGRATOR_X_test_transient');
+		$value_3 = get_transient('WP_INTEGRATOR_X_test_transient');
 		$this->assertFalse($value_3);
 	}
 
@@ -402,11 +402,11 @@ class IndependentRepeatableTest extends WP_UnitTestCase {
 		$this->logger->clear_logs();
 
 		// Clear scheduled events
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
-		wp_clear_scheduled_hook('wpmudev_memory_cleanup');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_memory_cleanup');
 
 		// Clear any test transients
-		delete_transient('wpmudev_test_transient');
+		delete_transient('WP_INTEGRATOR_X_test_transient');
 
 		// Reset post IDs array
 		$this->test_post_ids = [];

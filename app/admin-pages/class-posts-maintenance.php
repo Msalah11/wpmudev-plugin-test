@@ -2,23 +2,23 @@
 /**
  * Posts Maintenance admin page.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\App\Admin_Pages
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\App\Admin_Pages;
+namespace WP_Integrator_X\App\Admin_Pages;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
-use WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager;
-use WPMUDEV\PluginTest\Services\Background_Post_Processor;
+use WP_Integrator_X\Core\Base;
+use WP_Integrator_X\Services\Posts_Maintenance_Manager;
+use WP_Integrator_X\Services\Background_Post_Processor;
 
 class Posts_Maintenance extends Base {
 	/**
@@ -33,7 +33,7 @@ class Posts_Maintenance extends Base {
 	 *
 	 * @var string
 	 */
-	private $page_slug = 'wpmudev_plugintest_posts_maintenance';
+	private $page_slug = 'wp_integrator_x_posts_maintenance';
 
 	/**
 	 * Posts Maintenance Manager instance.
@@ -56,15 +56,15 @@ class Posts_Maintenance extends Base {
 	 * @since 1.0.0
 	 */
 	public function init() {
-		$this->page_title           = __( 'Posts Maintenance', 'wpmudev-plugin-test' );
+		$this->page_title           = __( 'Posts Maintenance', 'wp-integrator-x' );
 		$this->maintenance_manager  = Posts_Maintenance_Manager::instance();
 		$this->background_processor = Background_Post_Processor::instance();
 
 		add_action( 'admin_menu', array( $this, 'register_admin_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_action( 'wp_ajax_wpmudev_scan_posts', array( $this, 'handle_scan_posts_ajax' ) );
-		add_action( 'wp_ajax_wpmudev_get_scan_progress', array( $this, 'handle_get_progress_ajax' ) );
-		
+		add_action( 'wp_ajax_wp_integrator_x_scan_posts', array( $this, 'handle_scan_posts_ajax' ) );
+		add_action( 'wp_ajax_wp_integrator_x_get_scan_progress', array( $this, 'handle_get_progress_ajax' ) );
+
 		// Schedule daily maintenance task
 		$this->schedule_daily_maintenance();
 	}
@@ -76,7 +76,7 @@ class Posts_Maintenance extends Base {
 	 */
 	public function register_admin_page() {
 		$page = add_submenu_page(
-			'wpmudev_plugintest_drive', // Parent slug (Google Drive page)
+			'wp_integrator_x_drive', // Parent slug (Google Drive page)
 			$this->page_title,
 			$this->page_title,
 			'manage_options',
@@ -117,34 +117,34 @@ class Posts_Maintenance extends Base {
 		}
 
 		wp_enqueue_script(
-			'wpmudev-posts-maintenance',
-			WPMUDEV_PLUGINTEST_ASSETS_URL . '/js/posts-maintenance.js',
+			'wp-integrator-x-posts-maintenance',
+			WP_INTEGRATOR_X_ASSETS_URL . '/js/posts-maintenance.js',
 			array( 'jquery' ),
-			WPMUDEV_PLUGINTEST_VERSION,
+			WP_INTEGRATOR_X_VERSION,
 			true
 		);
 
 		wp_localize_script(
-			'wpmudev-posts-maintenance',
-			'wpmudevPostsMaintenance',
+			'wp-integrator-x-posts-maintenance',
+			'WPIntegratorXPostsMaintenance',
 			array(
 				'ajaxUrl'     => admin_url( 'admin-ajax.php' ),
-				'nonce'       => wp_create_nonce( 'wpmudev_posts_maintenance' ),
+				'nonce'       => wp_create_nonce( 'wp_integrator_x_posts_maintenance' ),
 				'strings'     => array(
-					'scanning'         => __( 'Scanning posts...', 'wpmudev-plugin-test' ),
-					'scanComplete'     => __( 'Scan completed successfully!', 'wpmudev-plugin-test' ),
-					'scanError'        => __( 'An error occurred during scanning.', 'wpmudev-plugin-test' ),
-					'processingPosts'  => __( 'Processing posts: %d of %d', 'wpmudev-plugin-test' ),
-					'scanInProgress'   => __( 'Scan in progress...', 'wpmudev-plugin-test' ),
+					'scanning'         => __( 'Scanning posts...', 'wp-integrator-x' ),
+					'scanComplete'     => __( 'Scan completed successfully!', 'wp-integrator-x' ),
+					'scanError'        => __( 'An error occurred during scanning.', 'wp-integrator-x' ),
+					'processingPosts'  => __( 'Processing posts: %d of %d', 'wp-integrator-x' ),
+					'scanInProgress'   => __( 'Scan in progress...', 'wp-integrator-x' ),
 				),
 			)
 		);
 
 		wp_enqueue_style(
-			'wpmudev-posts-maintenance',
-			WPMUDEV_PLUGINTEST_ASSETS_URL . '/css/posts-maintenance.css',
+			'wp-integrator-x-posts-maintenance',
+			WP_INTEGRATOR_X_ASSETS_URL . '/css/posts-maintenance.css',
 			array(),
-			WPMUDEV_PLUGINTEST_VERSION
+			WP_INTEGRATOR_X_VERSION
 		);
 	}
 
@@ -155,13 +155,13 @@ class Posts_Maintenance extends Base {
 	 */
 	public function handle_scan_posts_ajax() {
 		// Verify nonce
-		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'wpmudev_posts_maintenance' ) ) {
-			wp_die( __( 'Security check failed.', 'wpmudev-plugin-test' ) );
+		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'wp_integrator_x_posts_maintenance' ) ) {
+			wp_die( __( 'Security check failed.', 'wp-integrator-x' ) );
 		}
 
 		// Check user capabilities
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( __( 'You do not have permission to perform this action.', 'wpmudev-plugin-test' ) );
+			wp_die( __( 'You do not have permission to perform this action.', 'wp-integrator-x' ) );
 		}
 
 		$post_types = isset( $_POST['post_types'] ) ? array_map( 'sanitize_text_field', $_POST['post_types'] ) : array( 'post', 'page' );
@@ -182,13 +182,13 @@ class Posts_Maintenance extends Base {
 	 */
 	public function handle_get_progress_ajax() {
 		// Verify nonce
-		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'wpmudev_posts_maintenance' ) ) {
-			wp_die( __( 'Security check failed.', 'wpmudev-plugin-test' ) );
+		if ( ! wp_verify_nonce( $_POST['nonce'] ?? '', 'wp_integrator_x_posts_maintenance' ) ) {
+			wp_die( __( 'Security check failed.', 'wp-integrator-x' ) );
 		}
 
 		// Check user capabilities
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( __( 'You do not have permission to perform this action.', 'wpmudev-plugin-test' ) );
+			wp_die( __( 'You do not have permission to perform this action.', 'wp-integrator-x' ) );
 		}
 
 		$progress = $this->maintenance_manager->get_scan_progress();
@@ -201,11 +201,11 @@ class Posts_Maintenance extends Base {
 	 * @return void
 	 */
 	private function schedule_daily_maintenance() {
-		if ( ! wp_next_scheduled( 'wpmudev_daily_posts_maintenance' ) ) {
-			wp_schedule_event( time(), 'daily', 'wpmudev_daily_posts_maintenance' );
+		if ( ! wp_next_scheduled( 'wp_integrator_x_daily_posts_maintenance' ) ) {
+			wp_schedule_event( time(), 'daily', 'wp_integrator_x_daily_posts_maintenance' );
 		}
 
-		add_action( 'wpmudev_daily_posts_maintenance', array( $this, 'run_daily_maintenance' ) );
+		add_action( 'wp_integrator_x_daily_posts_maintenance', array( $this, 'run_daily_maintenance' ) );
 	}
 
 	/**
@@ -228,67 +228,67 @@ class Posts_Maintenance extends Base {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html( $this->page_title ); ?></h1>
-			
-			<div class="wpmudev-posts-maintenance-container">
+
+			<div class="wp-integrator-x-posts-maintenance-container">
 				<div class="card">
-					<h2><?php esc_html_e( 'Scan Posts', 'wpmudev-plugin-test' ); ?></h2>
-					<p><?php esc_html_e( 'Scan and update post metadata for maintenance purposes. This will add or update the "wpmudev_test_last_scan" meta field for all selected post types.', 'wpmudev-plugin-test' ); ?></p>
-					
+					<h2><?php esc_html_e( 'Scan Posts', 'wp-integrator-x' ); ?></h2>
+					<p><?php esc_html_e( 'Scan and update post metadata for maintenance purposes. This will add or update the "wp_integrator_x_last_scan" meta field for all selected post types.', 'wp-integrator-x' ); ?></p>
+
 					<form id="posts-maintenance-form">
 						<table class="form-table">
 							<tr>
 								<th scope="row">
-									<label for="post-types"><?php esc_html_e( 'Post Types', 'wpmudev-plugin-test' ); ?></label>
+									<label for="post-types"><?php esc_html_e( 'Post Types', 'wp-integrator-x' ); ?></label>
 								</th>
 								<td>
 									<fieldset>
 										<?php foreach ( $available_post_types as $post_type ) : ?>
 											<label>
-												<input type="checkbox" name="post_types[]" value="<?php echo esc_attr( $post_type->name ); ?>" 
+												<input type="checkbox" name="post_types[]" value="<?php echo esc_attr( $post_type->name ); ?>"
 													<?php checked( in_array( $post_type->name, array( 'post', 'page' ) ) ); ?>>
 												<?php echo esc_html( $post_type->label ); ?>
 											</label><br>
 										<?php endforeach; ?>
 									</fieldset>
-									<p class="description"><?php esc_html_e( 'Select which post types to scan and update.', 'wpmudev-plugin-test' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Select which post types to scan and update.', 'wp-integrator-x' ); ?></p>
 								</td>
 							</tr>
 							<tr>
 								<th scope="row">
-									<label for="batch-size"><?php esc_html_e( 'Batch Size', 'wpmudev-plugin-test' ); ?></label>
+									<label for="batch-size"><?php esc_html_e( 'Batch Size', 'wp-integrator-x' ); ?></label>
 								</th>
 								<td>
 									<input type="number" id="batch-size" name="batch_size" value="50" min="10" max="500" class="small-text">
-									<p class="description"><?php esc_html_e( 'Number of posts to process in each batch (10-500).', 'wpmudev-plugin-test' ); ?></p>
+									<p class="description"><?php esc_html_e( 'Number of posts to process in each batch (10-500).', 'wp-integrator-x' ); ?></p>
 								</td>
 							</tr>
 						</table>
-						
-						<?php submit_button( __( 'Start Scan', 'wpmudev-plugin-test' ), 'primary', 'scan-posts', false, array( 'id' => 'scan-posts-btn' ) ); ?>
+
+						<?php submit_button( __( 'Start Scan', 'wp-integrator-x' ), 'primary', 'scan-posts', false, array( 'id' => 'scan-posts-btn' ) ); ?>
 					</form>
 				</div>
 
 				<?php if ( $scan_progress && $scan_progress['total_posts'] > 0 ) : ?>
 				<div class="card">
-					<h2><?php esc_html_e( 'Scan Progress', 'wpmudev-plugin-test' ); ?></h2>
+					<h2><?php esc_html_e( 'Scan Progress', 'wp-integrator-x' ); ?></h2>
 					<div id="scan-progress-container">
 						<div class="progress-info">
-							<p><strong><?php esc_html_e( 'Status:', 'wpmudev-plugin-test' ); ?></strong> 
+							<p><strong><?php esc_html_e( 'Status:', 'wp-integrator-x' ); ?></strong>
 								<span id="scan-status">
-									<?php echo $scan_progress['is_complete'] ? esc_html__( 'Complete', 'wpmudev-plugin-test' ) : esc_html__( 'In Progress', 'wpmudev-plugin-test' ); ?>
+									<?php echo $scan_progress['is_complete'] ? esc_html__( 'Complete', 'wp-integrator-x' ) : esc_html__( 'In Progress', 'wp-integrator-x' ); ?>
 								</span>
 							</p>
-							<p><strong><?php esc_html_e( 'Progress:', 'wpmudev-plugin-test' ); ?></strong> 
-								<span id="scan-progress"><?php echo esc_html( $scan_progress['processed_posts'] ); ?></span> / 
+							<p><strong><?php esc_html_e( 'Progress:', 'wp-integrator-x' ); ?></strong>
+								<span id="scan-progress"><?php echo esc_html( $scan_progress['processed_posts'] ); ?></span> /
 								<span id="scan-total"><?php echo esc_html( $scan_progress['total_posts'] ); ?></span>
 							</p>
 							<?php if ( $scan_progress['start_time'] ) : ?>
-							<p><strong><?php esc_html_e( 'Started:', 'wpmudev-plugin-test' ); ?></strong> 
+							<p><strong><?php esc_html_e( 'Started:', 'wp-integrator-x' ); ?></strong>
 								<?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $scan_progress['start_time'] ) ); ?>
 							</p>
 							<?php endif; ?>
 							<?php if ( $scan_progress['estimated_completion'] && ! $scan_progress['is_complete'] ) : ?>
-							<p><strong><?php esc_html_e( 'Estimated Completion:', 'wpmudev-plugin-test' ); ?></strong> 
+							<p><strong><?php esc_html_e( 'Estimated Completion:', 'wp-integrator-x' ); ?></strong>
 								<?php echo esc_html( date_i18n( get_option( 'time_format' ), $scan_progress['estimated_completion'] ) ); ?>
 							</p>
 							<?php endif; ?>
@@ -301,7 +301,7 @@ class Posts_Maintenance extends Base {
 						</div>
 						<?php if ( ! empty( $scan_progress['errors'] ) ) : ?>
 						<div class="scan-errors">
-							<h4><?php esc_html_e( 'Errors:', 'wpmudev-plugin-test' ); ?></h4>
+							<h4><?php esc_html_e( 'Errors:', 'wp-integrator-x' ); ?></h4>
 							<ul>
 								<?php foreach ( $scan_progress['errors'] as $error ) : ?>
 									<li><?php echo esc_html( $error ); ?></li>
@@ -314,14 +314,14 @@ class Posts_Maintenance extends Base {
 				<?php endif; ?>
 
 				<div class="card">
-					<h2><?php esc_html_e( 'Scheduled Maintenance', 'wpmudev-plugin-test' ); ?></h2>
-					<p><?php esc_html_e( 'Posts maintenance is automatically scheduled to run daily. The next scheduled run is:', 'wpmudev-plugin-test' ); ?></p>
+					<h2><?php esc_html_e( 'Scheduled Maintenance', 'wp-integrator-x' ); ?></h2>
+					<p><?php esc_html_e( 'Posts maintenance is automatically scheduled to run daily. The next scheduled run is:', 'wp-integrator-x' ); ?></p>
 					<?php
-					$next_scheduled = wp_next_scheduled( 'wpmudev_daily_posts_maintenance' );
+					$next_scheduled = wp_next_scheduled( 'wp_integrator_x_daily_posts_maintenance' );
 					if ( $next_scheduled ) {
 						echo '<p><strong>' . esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $next_scheduled ) ) . '</strong></p>';
 					} else {
-						echo '<p><em>' . esc_html__( 'No scheduled maintenance found.', 'wpmudev-plugin-test' ) . '</em></p>';
+						echo '<p><em>' . esc_html__( 'No scheduled maintenance found.', 'wp-integrator-x' ) . '</em></p>';
 					}
 					?>
 				</div>

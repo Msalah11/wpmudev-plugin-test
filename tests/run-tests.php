@@ -13,13 +13,13 @@ if (!defined('ABSPATH')) {
 require_once ABSPATH . 'wp-load.php';
 
 // Ensure our plugin is loaded
-if (!class_exists('WPMUDEV\PluginTest\Services\Drive_Credentials')) {
+if (!class_exists('WP_Integrator_X\Services\Drive_Credentials')) {
 	echo "❌ Drive_Credentials class not found. Make sure the plugin is active.\n";
 	exit(1);
 }
 
-use WPMUDEV\PluginTest\Services\Drive_Credentials;
-use WPMUDEV\PluginTest\Endpoints\V1\Drive_API;
+use WP_Integrator_X\Services\Drive_Credentials;
+use WP_Integrator_X\Core\Endpoints\V1\Drive_API;
 
 echo "=== Drive Credentials System Test Suite ===\n\n";
 
@@ -149,7 +149,7 @@ $test->assert_equals($valid_creds['client_id'], $retrieved['client_id'], 'Retrie
 $test->assert_equals($valid_creds['client_secret'], $retrieved['client_secret'], 'Retrieved client_secret should match saved');
 
 // Test that data is encrypted in storage
-$raw_stored = get_option('wpmudev_plugin_tests_auth');
+$raw_stored = get_option('WP_INTEGRATOR_X_plugin_tests_auth');
 $test->assert_not_equals($valid_creds['client_id'], $raw_stored, 'Raw stored data should not contain plain client_id');
 $test->assert_not_equals($valid_creds['client_secret'], $raw_stored, 'Raw stored data should not contain plain client_secret');
 

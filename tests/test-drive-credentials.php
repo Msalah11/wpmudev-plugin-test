@@ -2,10 +2,10 @@
 /**
  * Unit tests for Drive_Credentials class.
  *
- * @package WPMUDEV\PluginTest\Tests
+ * @package WP_Integrator_X\Core\Tests
  */
 
-use WPMUDEV\PluginTest\Services\Drive_Credentials;
+use WP_Integrator_X\Services\Drive_Credentials;
 
 /**
  * Test Drive_Credentials functionality.

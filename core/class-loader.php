@@ -2,18 +2,21 @@
 /**
  * Class to boot up plugin.
  *
- * @link    https://wpmudev.com/
+ * @link    https://msalah.dev/
  * @since   1.0.0
  *
- * @author  WPMUDEV (https://wpmudev.com)
- * @package WPMUDEV_PluginTest
+ * @author  WP Integrator X (https://msalah.dev)
+ * @package WP_Integrator_X
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest;
+namespace WP_Integrator_X\Core;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
+use WP_Integrator_X\Services;
+use WP_Integrator_X\App;
+use WP_Integrator_X\Endpoints;
 
 // If this file is called directly, abort.
 defined( 'WPINC' ) || die;

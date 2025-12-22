@@ -2,7 +2,7 @@
 /**
  * Post Meta Updates and Verification Test Suite
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -13,7 +13,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 	/**
 	 * Posts Maintenance Manager instance.
 	 *
-	 * @var \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager
+	 * @var \WP_Integrator_X\Services\Posts_Maintenance_Manager
 	 */
 	private $maintenance_manager;
 
@@ -30,7 +30,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 	public function setUp(): void {
 		parent::setUp();
 
-		$this->maintenance_manager = \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::instance();
+		$this->maintenance_manager = \WP_Integrator_X\Services\Posts_Maintenance_Manager::instance();
 		$this->maintenance_manager->init();
 		$this->maintenance_manager->clear_scan_progress();
 	}
@@ -54,7 +54,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 	 * Test meta key constant is properly defined.
 	 */
 	public function test_meta_key_constant() {
-		$this->assertEquals('wpmudev_test_last_scan', \WPMUDEV\PluginTest\Services\Posts_Maintenance_Manager::META_KEY);
+		$this->assertEquals('WP_INTEGRATOR_X_test_last_scan', \WP_Integrator_X\Services\Posts_Maintenance_Manager::META_KEY);
 	}
 
 	/**
@@ -69,7 +69,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		$this->assertTrue($result);
 		
-		$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		
 		// Verify meta value is numeric timestamp
 		$this->assertIsNumeric($meta_value);
@@ -89,10 +89,10 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Set initial meta value
 		$old_timestamp = time() - 3600; // 1 hour ago
-		update_post_meta($post_id, 'wpmudev_test_last_scan', $old_timestamp);
+		update_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', $old_timestamp);
 		
 		// Verify old value exists
-		$initial_meta = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$initial_meta = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertEquals($old_timestamp, $initial_meta);
 		
 		// Process post to update meta
@@ -100,7 +100,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		$this->maintenance_manager->process_post($post_id);
 		
 		// Verify meta was updated
-		$updated_meta = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$updated_meta = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertGreaterThan($old_timestamp, $updated_meta);
 		$this->assertNotEquals($initial_meta, $updated_meta);
 	}
@@ -113,7 +113,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Process post
 		$this->maintenance_manager->process_post($post_id);
-		$original_meta = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$original_meta = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		
 		// Update post content
 		wp_update_post([
@@ -122,7 +122,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		]);
 		
 		// Verify meta persists
-		$meta_after_update = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_after_update = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertEquals($original_meta, $meta_after_update);
 		
 		// Change post status
@@ -132,7 +132,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		]);
 		
 		// Verify meta still persists
-		$meta_after_status_change = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_after_status_change = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertEquals($original_meta, $meta_after_status_change);
 	}
 
@@ -144,15 +144,15 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Process post to add meta
 		$this->maintenance_manager->process_post($post_id);
-		$this->assertNotEmpty(get_post_meta($post_id, 'wpmudev_test_last_scan', true));
+		$this->assertNotEmpty(get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true));
 		
 		// Delete meta
-		delete_post_meta($post_id, 'wpmudev_test_last_scan');
-		$this->assertEmpty(get_post_meta($post_id, 'wpmudev_test_last_scan', true));
+		delete_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan');
+		$this->assertEmpty(get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true));
 		
 		// Process again to re-add meta
 		$this->maintenance_manager->process_post($post_id);
-		$this->assertNotEmpty(get_post_meta($post_id, 'wpmudev_test_last_scan', true));
+		$this->assertNotEmpty(get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true));
 	}
 
 	/**
@@ -168,8 +168,8 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		$this->maintenance_manager->process_post($page_id);
 		
 		// Verify both have meta
-		$post_meta = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
-		$page_meta = get_post_meta($page_id, 'wpmudev_test_last_scan', true);
+		$post_meta = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
+		$page_meta = get_post_meta($page_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		
 		$this->assertNotEmpty($post_meta);
 		$this->assertNotEmpty($page_meta);
@@ -188,7 +188,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		// Process posts with small delays
 		foreach ($post_ids as $post_id) {
 			$this->maintenance_manager->process_post($post_id);
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$timestamps[] = $meta_value;
 			usleep(1000); // 1ms delay
 		}
@@ -215,7 +215,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 			'post_type' => 'post',
 			'meta_query' => [
 				[
-					'key' => 'wpmudev_test_last_scan',
+					'key' => 'WP_INTEGRATOR_X_test_last_scan',
 					'compare' => 'EXISTS'
 				]
 			],
@@ -244,7 +244,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 				sleep(1); // Ensure different timestamps
 			}
 			$this->maintenance_manager->process_post($post_id);
-			$timestamps[] = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$timestamps[] = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		}
 		
 		// Query posts processed after the first timestamp
@@ -252,7 +252,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 			'post_type' => 'post',
 			'meta_query' => [
 				[
-					'key' => 'wpmudev_test_last_scan',
+					'key' => 'WP_INTEGRATOR_X_test_last_scan',
 					'value' => $timestamps[0],
 					'compare' => '>'
 				]
@@ -271,7 +271,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Process post normally
 		$this->maintenance_manager->process_post($post_id);
-		$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		
 		// Verify meta value is a valid timestamp
 		$this->assertIsNumeric($meta_value);
@@ -304,7 +304,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Verify all posts have meta
 		foreach ($post_ids as $post_id) {
-			$meta_value = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+			$meta_value = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertNotEmpty($meta_value);
 			$this->assertIsNumeric($meta_value);
 		}
@@ -321,13 +321,13 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Process post
 		$this->maintenance_manager->process_post($post_id);
-		$this->assertNotEmpty(get_post_meta($post_id, 'wpmudev_test_last_scan', true));
+		$this->assertNotEmpty(get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true));
 		
 		// Delete post
 		wp_delete_post($post_id, true);
 		
 		// Verify meta is also deleted
-		$meta_after_deletion = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_after_deletion = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertEmpty($meta_after_deletion);
 	}
 
@@ -339,7 +339,7 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		
 		// Process post
 		$this->maintenance_manager->process_post($post_id);
-		$original_meta = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$original_meta = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		
 		// Create a revision by updating the post
 		wp_update_post([
@@ -348,13 +348,13 @@ class PostMetaVerificationTest extends WP_UnitTestCase {
 		]);
 		
 		// Verify original post still has meta
-		$meta_after_revision = get_post_meta($post_id, 'wpmudev_test_last_scan', true);
+		$meta_after_revision = get_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', true);
 		$this->assertEquals($original_meta, $meta_after_revision);
 		
 		// Verify revisions don't have the meta
 		$revisions = wp_get_post_revisions($post_id);
 		foreach ($revisions as $revision) {
-			$revision_meta = get_post_meta($revision->ID, 'wpmudev_test_last_scan', true);
+			$revision_meta = get_post_meta($revision->ID, 'WP_INTEGRATOR_X_test_last_scan', true);
 			$this->assertEmpty($revision_meta);
 		}
 	}

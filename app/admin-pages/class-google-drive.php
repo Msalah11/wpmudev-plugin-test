@@ -2,21 +2,21 @@
 /**
  * Google Drive test block.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\App\Admin_Pages
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\App\Admin_Pages;
+namespace WP_Integrator_X\App\Admin_Pages;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 
 class Google_Drive extends Base {
 	/**
@@ -31,7 +31,7 @@ class Google_Drive extends Base {
 	 *
 	 * @var string
 	 */
-	private $page_slug = 'wpmudev_plugintest_drive';
+	private $page_slug = 'wp_integrator_x_drive';
 
 	/**
 	 * Google Drive auth credentials.
@@ -47,7 +47,7 @@ class Google_Drive extends Base {
 	 *
 	 * @var string
 	 */
-	private $option_name = 'wpmudev_plugin_tests_auth';
+	private $option_name = 'wp_integrator_x_auth';
 
 	/**
 	 * Page Assets.
@@ -78,10 +78,10 @@ class Google_Drive extends Base {
 	 *
 	 */
 	public function init() {
-		$this->page_title     = __( 'Google Drive Test', 'wpmudev-plugin-test' );
+		$this->page_title     = __( 'Google Drive Test', 'wp-integrator-x' );
 		$this->creds          = get_option( $this->option_name, array() );
-		$this->assets_version = ! empty( $this->script_data( 'version' ) ) ? $this->script_data( 'version' ) : WPMUDEV_PLUGINTEST_VERSION;
-		$this->unique_id      = "wpmudev_plugintest_drive_main_wrap-{$this->assets_version}";
+		$this->assets_version = ! empty( $this->script_data( 'version' ) ) ? $this->script_data( 'version' ) : WP_INTEGRATOR_X_VERSION;
+		$this->unique_id      = "wp_integrator_x_drive_main_wrap-{$this->assets_version}";
 
 		add_action( 'admin_menu', array( $this, 'register_admin_page' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
@@ -114,7 +114,7 @@ class Google_Drive extends Base {
 			// Add success notice
 			add_action( 'admin_notices', array( $this, 'auth_success_notice' ) );
 		}
-		
+
 		$this->view();
 	}
 
@@ -125,7 +125,7 @@ class Google_Drive extends Base {
 	 */
 	public function auth_success_notice() {
 		echo '<div class="notice notice-success is-dismissible">';
-		echo '<p>' . esc_html__( 'Successfully authenticated with Google Drive!', 'wpmudev-plugin-test' ) . '</p>';
+		echo '<p>' . esc_html__( 'Successfully authenticated with Google Drive!', 'wp-integrator-x' ) . '</p>';
 		echo '</div>';
 	}
 
@@ -139,9 +139,9 @@ class Google_Drive extends Base {
 			$this->page_scripts = array();
 		}
 
-		$handle       = 'wpmudev_plugintest_drivepage';
-		$src          = WPMUDEV_PLUGINTEST_ASSETS_URL . '/js/drivetestpage.min.js';
-		$style_src    = WPMUDEV_PLUGINTEST_ASSETS_URL . '/css/drivetestpage.min.css';
+		$handle       = 'wp_integrator_x_drivepage';
+		$src          = WP_INTEGRATOR_X_ASSETS_URL . '/js/drivetestpage.min.js';
+		$style_src    = WP_INTEGRATOR_X_ASSETS_URL . '/css/drivetestpage.min.css';
 		$dependencies = ! empty( $this->script_data( 'dependencies' ) )
 			? $this->script_data( 'dependencies' )
 			: array(
@@ -160,16 +160,16 @@ class Google_Drive extends Base {
 			'strategy'  => true,
 			'localize'  => array(
 				'dom_element_id'       => $this->unique_id,
-				'restEndpointSave'     => 'wpmudev/v1/drive/save-credentials',
-				'restEndpointAuth'     => 'wpmudev/v1/drive/auth',
-				'restEndpointFiles'    => 'wpmudev/v1/drive/files',
-				'restEndpointUpload'   => 'wpmudev/v1/drive/upload',
-				'restEndpointDownload' => 'wpmudev/v1/drive/download',
-				'restEndpointCreate'   => 'wpmudev/v1/drive/create-folder',
-				'restEndpointStatus'   => 'wpmudev/v1/drive/auth-status',
+				'restEndpointSave'     => 'wp-integrator-x/v1/drive/save-credentials',
+				'restEndpointAuth'     => 'wp-integrator-x/v1/drive/auth',
+				'restEndpointFiles'    => 'wp-integrator-x/v1/drive/files',
+				'restEndpointUpload'   => 'wp-integrator-x/v1/drive/upload',
+				'restEndpointDownload' => 'wp-integrator-x/v1/drive/download',
+				'restEndpointCreate'   => 'wp-integrator-x/v1/drive/create-folder',
+				'restEndpointStatus'   => 'wp-integrator-x/v1/drive/auth-status',
 				'nonce'                => wp_create_nonce( 'wp_rest' ),
 				'authStatus'           => $this->get_auth_status(),
-				'redirectUri'          => home_url( '/wp-json/wpmudev/v1/drive/callback' ),
+				'redirectUri'          => home_url( '/wp-json/wp-integrator-x/v1/drive/callback' ),
 				'hasCredentials'       => ! empty( $this->creds['client_id'] ) && ! empty( $this->creds['client_secret'] ),
 			),
 		);
@@ -182,7 +182,7 @@ class Google_Drive extends Base {
 	 */
 	private function get_auth_status() {
 		// Use the OAuth tokens service to check authentication
-		$tokens_service = \WPMUDEV\PluginTest\Services\OAuth_Tokens::instance();
+		$tokens_service = \WP_Integrator_X\Services\OAuth_Tokens::instance();
 		return $tokens_service->has_valid_tokens();
 	}
 
@@ -207,8 +207,8 @@ class Google_Drive extends Base {
 	protected function raw_script_data(): array {
 		static $script_data = null;
 
-		if ( is_null( $script_data ) && file_exists( WPMUDEV_PLUGINTEST_DIR . 'assets/js/drivetestpage.min.asset.php' ) ) {
-			$script_data = include WPMUDEV_PLUGINTEST_DIR . 'assets/js/drivetestpage.min.asset.php';
+		if ( is_null( $script_data ) && file_exists( WP_INTEGRATOR_X_DIR . 'assets/js/drivetestpage.min.asset.php' ) ) {
+			$script_data = include WP_INTEGRATOR_X_DIR . 'assets/js/drivetestpage.min.asset.php';
 		}
 
 		return (array) $script_data;
@@ -231,7 +231,7 @@ class Google_Drive extends Base {
 				);
 
 				if ( ! empty( $page_script['localize'] ) ) {
-					wp_localize_script( $handle, 'wpmudevDriveTest', $page_script['localize'] );
+					wp_localize_script( $handle, 'WPIntegratorXDriveTest', $page_script['localize'] );
 				}
 
 				wp_enqueue_script( $handle );
@@ -270,7 +270,7 @@ class Google_Drive extends Base {
 			return $classes;
 		}
 
-		$classes .= ' sui-' . str_replace( '.', '-', WPMUDEV_PLUGINTEST_SUI_VERSION ) . ' ';
+		$classes .= ' sui-' . str_replace( '.', '-', WP_INTEGRATOR_X_SUI_VERSION ) . ' ';
 
 		return $classes;
 	}

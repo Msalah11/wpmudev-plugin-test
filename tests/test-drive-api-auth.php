@@ -2,12 +2,12 @@
 /**
  * Tests for Drive_API authentication flow.
  *
- * @package WPMUDEV\PluginTest
+ * @package WP_Integrator_X\Core
  */
 
-use WPMUDEV\PluginTest\Endpoints\V1\Drive_API;
-use WPMUDEV\PluginTest\Services\Drive_Credentials;
-use WPMUDEV\PluginTest\Services\OAuth_Tokens;
+use WP_Integrator_X\Core\Endpoints\V1\Drive_API;
+use WP_Integrator_X\Services\Drive_Credentials;
+use WP_Integrator_X\Services\OAuth_Tokens;
 
 /**
  * Test Drive_API authentication functionality.
@@ -75,7 +75,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 		];
 		Drive_Credentials::instance()->save( $credentials );
 
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/auth' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/auth' );
 		$request->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 
 		$response = rest_get_server()->dispatch( $request );
@@ -103,7 +103,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 		$client_property->setAccessible( true );
 		$client_property->setValue( $this->api, null );
 
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/auth' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/auth' );
 		$request->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 
 		$response = rest_get_server()->dispatch( $request );
@@ -118,7 +118,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 	public function test_start_auth_no_permissions() {
 		wp_set_current_user( $this->user_id );
 
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/auth' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/auth' );
 		$request->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 
 		$response = rest_get_server()->dispatch( $request );
@@ -139,7 +139,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 		];
 		Drive_Credentials::instance()->save( $credentials );
 
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/auth' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/auth' );
 		// No nonce header
 
 		$response = rest_get_server()->dispatch( $request );
@@ -163,13 +163,13 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 		// Set up user and state
 		wp_set_current_user( $this->admin_user_id );
 		$state = 'test_state_value';
-		set_transient( 'wpmudev_oauth_state_' . $this->admin_user_id, $state, 600 );
+		set_transient( 'WP_INTEGRATOR_X_oauth_state_' . $this->admin_user_id, $state, 600 );
 
 		// Mock the Google Client response
 		// Note: In a real test, you'd need to mock the Google_Client class
 		// For now, we'll test the error cases that don't require Google API calls
 
-		$request = new WP_REST_Request( 'GET', '/wpmudev/v1/drive/callback' );
+		$request = new WP_REST_Request( 'GET', '/WP_INTEGRATOR_X/v1/drive/callback' );
 		$request->set_param( 'code', 'test_auth_code' );
 		$request->set_param( 'state', $state );
 
@@ -186,7 +186,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 	 * Test handle_callback with OAuth error.
 	 */
 	public function test_handle_callback_oauth_error() {
-		$request = new WP_REST_Request( 'GET', '/wpmudev/v1/drive/callback' );
+		$request = new WP_REST_Request( 'GET', '/WP_INTEGRATOR_X/v1/drive/callback' );
 		$request->set_param( 'error', 'access_denied' );
 		$request->set_param( 'error_description', 'User denied access' );
 
@@ -204,7 +204,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 	 * Test handle_callback without authorization code.
 	 */
 	public function test_handle_callback_no_code() {
-		$request = new WP_REST_Request( 'GET', '/wpmudev/v1/drive/callback' );
+		$request = new WP_REST_Request( 'GET', '/WP_INTEGRATOR_X/v1/drive/callback' );
 		// No code parameter
 
 		ob_start();
@@ -221,9 +221,9 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 		wp_set_current_user( $this->admin_user_id );
 		
 		// Set up expected state
-		set_transient( 'wpmudev_oauth_state_' . $this->admin_user_id, 'expected_state', 600 );
+		set_transient( 'WP_INTEGRATOR_X_oauth_state_' . $this->admin_user_id, 'expected_state', 600 );
 
-		$request = new WP_REST_Request( 'GET', '/wpmudev/v1/drive/callback' );
+		$request = new WP_REST_Request( 'GET', '/WP_INTEGRATOR_X/v1/drive/callback' );
 		$request->set_param( 'code', 'test_auth_code' );
 		$request->set_param( 'state', 'wrong_state' );
 
@@ -260,7 +260,7 @@ class Test_Drive_API_Auth extends WP_Test_REST_TestCase {
 		wp_set_current_user( $this->admin_user_id );
 
 		// Test with valid nonce in header
-		$request = new WP_REST_Request( 'POST', '/wpmudev/v1/drive/auth' );
+		$request = new WP_REST_Request( 'POST', '/WP_INTEGRATOR_X/v1/drive/auth' );
 		$request->set_header( 'X-WP-Nonce', wp_create_nonce( 'wp_rest' ) );
 
 		// Use reflection to access private method

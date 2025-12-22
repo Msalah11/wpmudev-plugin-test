@@ -2,21 +2,21 @@
 /**
  * OAuth Tokens Management Service.
  *
- * @link          https://wpmudev.com/
+ * @link          https://msalah.dev/
  * @since         1.0.0
  *
- * @author        WPMUDEV (https://wpmudev.com)
- * @package       WPMUDEV\PluginTest
+ * @author        WP Integrator X (https://msalah.dev)
+ * @package       WP_Integrator_X\Services
  *
- * @copyright (c) 2025, Incsub (http://incsub.com)
+ * @copyright (c) 2025, Mohamed Salah (https://msalah.dev)
  */
 
-namespace WPMUDEV\PluginTest\Services;
+namespace WP_Integrator_X\Services;
 
 // Abort if called directly.
 defined( 'WPINC' ) || die;
 
-use WPMUDEV\PluginTest\Base;
+use WP_Integrator_X\Core\Base;
 use Google_Client;
 
 /**
@@ -31,21 +31,21 @@ class OAuth_Tokens extends Base {
 	 *
 	 * @var string
 	 */
-	private $access_token_option = 'wpmudev_drive_access_token';
+	private $access_token_option = 'wp_integrator_x_drive_access_token';
 
 	/**
 	 * Option name for storing refresh token.
 	 *
 	 * @var string
 	 */
-	private $refresh_token_option = 'wpmudev_drive_refresh_token';
+	private $refresh_token_option = 'wp_integrator_x_drive_refresh_token';
 
 	/**
 	 * Option name for storing token expiration.
 	 *
 	 * @var string
 	 */
-	private $token_expires_option = 'wpmudev_drive_token_expires';
+	private $token_expires_option = 'wp_integrator_x_drive_token_expires';
 
 	/**
 	 * Google Client instance.
@@ -155,17 +155,17 @@ class OAuth_Tokens extends Base {
 	 */
 	public function refresh() {
 		if ( ! $this->client ) {
-			return new \WP_Error( 'no_client', __( 'Google Client not initialized.', 'wpmudev-plugin-test' ) );
+			return new \WP_Error( 'no_client', __( 'Google Client not initialized.', 'wp-integrator-x' ) );
 		}
 
 		$refresh_token = $this->get_refresh_token();
 		if ( ! $refresh_token ) {
-			return new \WP_Error( 'no_refresh_token', __( 'No refresh token available.', 'wpmudev-plugin-test' ) );
+			return new \WP_Error( 'no_refresh_token', __( 'No refresh token available.', 'wp-integrator-x' ) );
 		}
 
 		try {
 			$new_token = $this->client->fetchAccessTokenWithRefreshToken( $refresh_token );
-			
+
 			if ( array_key_exists( 'error', $new_token ) ) {
 				return new \WP_Error( 'refresh_failed', $new_token['error_description'] ?? $new_token['error'] );
 			}
@@ -214,7 +214,7 @@ class OAuth_Tokens extends Base {
 	public function has_valid_tokens() {
 		$access_token = $this->get_access_token();
 		error_log( 'has_valid_tokens: access_token exists = ' . ( $access_token ? 'true' : 'false' ) );
-		
+
 		if ( ! $access_token ) {
 			return false;
 		}
@@ -222,7 +222,7 @@ class OAuth_Tokens extends Base {
 		// If not expired, we're good
 		$is_expired = $this->is_expired();
 		error_log( 'has_valid_tokens: is_expired = ' . ( $is_expired ? 'true' : 'false' ) );
-		
+
 		if ( ! $is_expired ) {
 			error_log( 'has_valid_tokens: token not expired, returning true' );
 			return true;
@@ -231,7 +231,7 @@ class OAuth_Tokens extends Base {
 		// If expired but we have refresh token, try to refresh
 		$refresh_token = $this->get_refresh_token();
 		error_log( 'has_valid_tokens: refresh_token exists = ' . ( $refresh_token ? 'true' : 'false' ) );
-		
+
 		if ( $refresh_token ) {
 			error_log( 'has_valid_tokens: attempting to refresh token' );
 			$refresh_result = $this->refresh();

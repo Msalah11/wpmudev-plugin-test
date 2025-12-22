@@ -2,7 +2,7 @@
 /**
  * Test Fixtures and Mock Data for Consistent Testing
  *
- * @package Wpmudev_Plugin_Test
+ * @package WP_INTEGRATOR_X_Plugin_Test
  */
 
 /**
@@ -117,7 +117,7 @@ class Test_Fixtures {
 				
 				// Add timestamp meta for some posts
 				if ($i % 3 === 0) {
-					update_post_meta($post_id, 'wpmudev_test_last_scan', time() - ($i * 3600));
+					update_post_meta($post_id, 'WP_INTEGRATOR_X_test_last_scan', time() - ($i * 3600));
 				}
 
 				$post_ids[] = $post_id;
@@ -353,11 +353,11 @@ class Test_Fixtures {
 		}
 
 		// Clear any test transients
-		delete_transient('wpmudev_test_progress');
-		delete_transient('wpmudev_test_logs');
+		delete_transient('WP_INTEGRATOR_X_test_progress');
+		delete_transient('WP_INTEGRATOR_X_test_logs');
 
 		// Clear scheduled events
-		wp_clear_scheduled_hook('wpmudev_process_posts_batch');
-		wp_clear_scheduled_hook('wpmudev_memory_cleanup');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_process_posts_batch');
+		wp_clear_scheduled_hook('WP_INTEGRATOR_X_memory_cleanup');
 	}
 }
